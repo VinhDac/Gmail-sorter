@@ -3,20 +3,40 @@
 
 chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());
 
+const ACTIONS = {
+  blocks: (url, msg) => getBlocks(url, !!msg.fresh),
+  settings: (url, msg) => postJson(url, { action: 'settings', autoClean: msg.autoClean }),
+  cleanPreview: (url) => postJson(url, { action: 'cleanPreview' }),
+  unstar: (url, msg) => postJson(url, { action: 'unstar', dryRun: !!msg.dryRun }),
+  move: (url, msg) => postJson(url, { action: 'move', email: msg.email, to: msg.to }),
+  unsubscribe: (url, msg) => unsubscribe(url, msg.email)
+};
+
 chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
-  const answer = (p) => p.then(reply, (e) => reply({ ok: false, error: String((e && e.message) || e) }));
   if (!msg) return false;
-  if (msg.type === 'blocks') { answer(withUrl((url) => getBlocks(url, !!msg.fresh))); return true; }
-  if (msg.type === 'test') { answer(getBlocks(msg.url, true)); return true; }
-  if (msg.type === 'settings') { answer(withUrl((url) => postJson(url, { action: 'settings', autoClean: msg.autoClean }))); return true; }
-  if (msg.type === 'options') chrome.runtime.openOptionsPage();
-  return false;
+  if (msg.type === 'options') { chrome.runtime.openOptionsPage(); return false; }
+  if (msg.type !== 'test' && !ACTIONS[msg.type]) return false;
+  const work = msg.type === 'test' ? getBlocks(msg.url, true) : run(msg);
+  work.then(reply, (e) => reply({ ok: false, error: String((e && e.message) || e) }));
+  return true;
 });
 
-async function withUrl(fn) {
+async function run(msg) {
+  const { sample } = await chrome.storage.local.get('sample');
+  if (sample) return sampleAnswer(msg);
   const { url } = await chrome.storage.sync.get('url');
   if (!url) return { ok: false, setup: true };
-  return fn(url);
+  return ACTIONS[msg.type](url, msg);
+}
+
+// Sample mail: made up and shipped with the extension, to look around before connecting.
+// Nothing is read from Gmail and nothing is sent anywhere.
+async function sampleAnswer(msg) {
+  if (msg.type !== 'blocks') return { ok: true, moved: 1, how: 'one-click' };
+  const data = await (await fetch(chrome.runtime.getURL('sample.json'))).json();
+  data.at = Date.now();
+  data.blocks.forEach((b) => b.items.forEach((it) => { it.ts = data.at - it.age * 60000; }));
+  return data;
 }
 
 function withParam(url, key, value) {
@@ -29,6 +49,13 @@ async function getBlocks(url, fresh) {
   const data = await readJson(res, url);
   if (data && data.ok) await chrome.storage.local.set({ blocks: data });
   return data;
+}
+
+async function unsubscribe(url, email) {
+  const res = await postJson(url, { action: 'unsubscribe', email });
+  // Some senders only offer a page: open it for you to finish there.
+  if (res && res.ok && res.how === 'link' && /^https:\/\//i.test(res.url || '')) await chrome.tabs.create({ url: res.url });
+  return res;
 }
 
 async function postJson(url, body) {

@@ -19,8 +19,5 @@
   "webapp": {
     "executeAs": "USER_DEPLOYING",
     "access": "MYSELF"
-  },
-  "urlFetchWhitelist": [
-    "https://gmail.googleapis.com/"
-  ]
+  }
 }

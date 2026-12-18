@@ -1,0 +1,57 @@
+{
+  "ok": true,
+  "sample": true,
+  "me": "",
+  "settings": { "autoClean": false, "resorting": null, "scriptStars": 0 },
+  "blocks": [
+    {
+      "key": "people", "title": "People", "count": 6, "unread": 3, "search": "in:inbox label:sorted-people",
+      "items": [
+        { "th": "s-p1", "age": 6, "unread": true, "from": "Maya Chen", "email": "maya@chen.example", "subj": "Lunch on Thursday?", "snip": "I found a ramen place near the office. 12:30 works for me." },
+        { "th": "s-p2", "age": 42, "unread": true, "from": "Tom Okafor", "email": "tom@fablestudio.example", "subj": "Interview on Tuesday, 10:00", "snip": "Looking forward to meeting you. The call link is inside." },
+        { "th": "s-p3", "age": 95, "unread": true, "from": "Priya Nair", "email": "priya@nair.example", "subj": "Photos from the weekend", "snip": "The one by the lake is my favourite. Can you send me yours?" },
+        { "th": "s-p4", "age": 240, "unread": false, "from": "Grandma", "email": "grandma@family.example", "subj": "Sunday dinner", "snip": "I am making the soup you like. Come around six." },
+        { "th": "s-p5", "age": 430, "unread": false, "from": "Leo Martins", "email": "leo@martins.example", "subj": "Re: Flat viewing", "snip": "The keys are with the neighbour until eight." },
+        { "th": "s-p6", "age": 1500, "unread": false, "from": "Ana Silva", "email": "ana@silva.example", "subj": "Book club: next month", "snip": "Any ideas? I would like something short this time." }
+      ]
+    },
+    {
+      "key": "codes", "title": "Codes", "count": 3, "unread": 2, "search": "in:inbox label:sorted-codes",
+      "items": [
+        { "th": "s-c1", "age": 2, "unread": true, "from": "Northwind", "email": "no-reply@northwind.example", "subj": "Your sign-in code", "snip": "", "code": "482913" },
+        { "th": "s-c2", "age": 9, "unread": true, "from": "Juniper Health", "email": "no-reply@juniper.example", "subj": "Confirm it's you", "snip": "", "code": "7302" },
+        { "th": "s-c3", "age": 1620, "unread": false, "from": "Lumen Cinema", "email": "hello@lumen.example", "subj": "Your verification code", "snip": "", "code": "51047823" }
+      ]
+    },
+    {
+      "key": "account", "title": "Accounts", "count": 2, "unread": 1, "search": "in:inbox label:sorted-accounts",
+      "items": [
+        { "th": "s-a1", "age": 35, "unread": true, "from": "Harbour Bank", "email": "security@harbour.example", "subj": "New device signed in", "snip": "If this was you, there is nothing to do." },
+        { "th": "s-a2", "age": 4400, "unread": false, "from": "Northwind", "email": "security@northwind.example", "subj": "Your password was changed", "snip": "If this was not you, reset it now." }
+      ]
+    },
+    {
+      "key": "updates", "title": "Updates", "count": 5, "unread": 3, "search": "in:inbox label:sorted-updates",
+      "items": [
+        { "th": "s-u1", "age": 50, "unread": true, "from": "Parcel Post", "email": "track@parcel.example", "subj": "Out for delivery today", "snip": "Your parcel arrives between 14:00 and 16:00." },
+        { "th": "s-u2", "age": 130, "unread": true, "from": "Oakline Trains", "email": "tickets@oakline.example", "subj": "Your e-ticket", "snip": "Coach B, seat 42. Show this ticket on your phone." },
+        { "th": "s-u3", "age": 300, "unread": true, "from": "Harbour Bank", "email": "statements@harbour.example", "subj": "Your statement is ready", "snip": "Sign in to see it." },
+        { "th": "s-u4", "age": 1460, "unread": false, "from": "Corner Grocer", "email": "orders@corner.example", "subj": "Your receipt", "snip": "Thank you for your order. Total: £23.40." },
+        { "th": "s-u5", "age": 2900, "unread": false, "from": "Fable Studio", "email": "jobs@fablestudio.example", "subj": "We got your application", "snip": "Thank you for applying. We will reply within two weeks." }
+      ]
+    }
+  ],
+  "noise": {
+    "total": 46, "days": 7, "inInbox": 46, "search": "label:sorted-noise",
+    "senders": [
+      { "email": "deals@deals.example", "name": "Daily Deals", "count": 14, "canUnsubscribe": true },
+      { "email": "alerts@jobsdigest.example", "name": "Jobs Digest", "count": 9, "canUnsubscribe": true },
+      { "email": "news@style.example", "name": "Style Weekly", "count": 7, "canUnsubscribe": true },
+      { "email": "hi@runners.example", "name": "Runners Club", "count": 5, "canUnsubscribe": true },
+      { "email": "shop@trail.example", "name": "Trail Shop", "count": 4, "canUnsubscribe": true },
+      { "email": "letters@garden.example", "name": "Home and Garden", "count": 3, "canUnsubscribe": true },
+      { "email": "nights@movies.example", "name": "Movie Nights", "count": 2, "canUnsubscribe": true },
+      { "email": "hello@coffeebox.example", "name": "Coffee Box", "count": 2, "canUnsubscribe": true }
+    ]
+  }
+}

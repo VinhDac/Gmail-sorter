@@ -1,4 +1,5 @@
-// Inbox blocks: draws 5 blocks over the Gmail inbox page.
+// Inbox blocks: draws the blocks over the Gmail inbox page: People, Codes, Accounts,
+// Updates, and a short Noise summary with Unsubscribe.
 // Only on the inbox home (#inbox). Opening a mail, a label or a search shows Gmail as usual.
 (() => {
   if (window.top !== window || window.__inboxBlocks) return;
@@ -8,8 +9,8 @@
     people: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M5 20c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5',
     codes: 'M8 20a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9z M11.2 12.3L20 3.5 M17 6.5l2.5 2.5 M14.5 9l2 2',
     account: 'M12 3.5l7 2.8v5.4c0 4.2-3 7.6-7 8.8-4-1.2-7-4.6-7-8.8V6.3z M9.5 12l2 2 3.5-4',
-    google: 'M5 5h5v5H5z M14 5h5v5h-5z M5 14h5v5H5z M14 14h5v5h-5z',
-    other: 'M4 13l2.5-8h11L20 13v6H4z M4 13h4.5l1.5 2.5h4l1.5-2.5H20',
+    updates: 'M6 3.5h12v17l-3-1.8-3 1.8-3-1.8-3 1.8z M9 8.5h6 M9 12.5h6',
+    noise: 'M9.8 19.5a2.3 2.3 0 0 0 4.4 0 M9.6 5.6A4.6 4.6 0 0 1 16.6 9.5v4l1.6 2.6H11 M7.6 9.3v4.2L6 16.1h2.6 M4 4l16 16',
     open: 'M14 4h6v6 M20 4l-8.5 8.5 M18 14v6H4V6h6',
     refresh: 'M19.5 12a7.5 7.5 0 1 1-2.2-5.3 M19.5 4.5v4h-4',
     list: 'M4 6h16 M4 12h16 M4 18h16',
@@ -24,25 +25,31 @@
     people: ['#0b57d0', '#a8c7fa'],
     codes: ['#a15c00', '#fdd663'],
     account: ['#b3261e', '#f2b8b5'],
-    google: ['#146c2e', '#6dd58c'],
-    other: ['#5e5e5e', '#a8a8a8']
+    updates: ['#146c2e', '#6dd58c'],
+    noise: ['#5e5e5e', '#a8a8a8']
   };
   const EMPTY = {
     people: 'No new mail from people',
     codes: 'No codes right now',
     account: 'Nothing needs your attention',
-    google: 'No news from Google',
-    other: 'Nothing else'
+    updates: 'No receipts or updates'
   };
-  const OTHER_ROWS = 4;
-  const STALE_MS = 60 * 1000;
+  const TITLE = { people: 'People', codes: 'Codes', account: 'Accounts', updates: 'Updates', noise: 'Noise' };
+  const MOVE_TO = ['people', 'updates', 'noise'];
+  const STALE_MS = 30 * 1000;
+  const TITLE_GAP_MS = 6 * 1000;             // at most one refresh per this, from tab-title changes
   const CODE_FRESH_MS = 15 * 60 * 1000;   // a code is "live" this long
   const CODE_EARLIER_MS = 24 * 3600 * 1000; // older codes fold into "Earlier"
 
   const state = {
     data: null, mode: 'grid', note: null, loading: false,
-    open: { other: false, earlier: false }, copied: '', read: {}
+    open: { earlier: false }, copied: '', read: {},
+    menu: null,   // the open "Move" menu: { key, email, from, block, x, y }
+    ask: '',      // the sender whose "Unsubscribe?" question is showing
+    unsub: {},    // sender → 'working' | 'one-click' | 'email' | 'link' | 'error'
+    toast: null   // { text, bad, until }
   };
+  let queued = false;          // a refresh was asked for while one was running
   let host = null;
   let shadow = null;
   let lastFetch = 0;
@@ -59,7 +66,10 @@
   (document.head || document.documentElement).appendChild(style);
 
   chrome.storage.sync.get('motion').then((v) => { setMotion(v.motion); });
-  chrome.storage.onChanged.addListener((changes) => { if (changes.motion) setMotion(changes.motion.newValue); });
+  chrome.storage.onChanged.addListener((changes) => {
+    if (changes.motion) setMotion(changes.motion.newValue);
+    if (changes.url || changes.sample) reconnect();
+  });
 
   function setMotion(value) {
     state.motion = value === 'on' ? 'on' : 'system';
@@ -67,18 +77,67 @@
     if (host) render();
   }
 
+  // Connected, disconnected or switched to sample mail in the settings: start over.
+  function reconnect() {
+    state.data = null;
+    state.note = null;
+    state.read = {};
+    state.unsub = {};
+    known = null;
+    titleCount = null;
+    refresh(true);
+  }
+
   chrome.storage.local.get(['blocks', 'mode']).then((v) => {
-    if (v.blocks && v.blocks.ok) take(v.blocks, false);
+    if (v.blocks && v.blocks.ok && v.blocks.noise) take(v.blocks, false); // ignore data saved by the first version
     state.mode = v.mode === 'list' ? 'list' : 'grid';
     schedule();
     refresh(false);
   });
 
-  window.addEventListener('hashchange', () => { schedule(); if (onInbox()) refresh(false); });
+  window.addEventListener('hashchange', () => { closeMenu(); schedule(); if (onInbox()) refresh(false); });
   new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && onInbox()) refresh(false); });
-  setInterval(() => { if (!document.hidden && onInbox()) refresh(false); }, 2 * 60 * 1000);
+  document.addEventListener('visibilitychange', backToGmail);
+  document.addEventListener('click', (e) => { if (state.menu && host && !e.composedPath().includes(host)) closeMenu(); }, true);
+  document.addEventListener('scroll', closeMenu, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (state.menu || state.ask)) { state.ask = ''; closeMenu(); } });
+  setInterval(watchTitle, 1000);
+  setInterval(() => { if (!document.hidden && onInbox()) refresh(false); }, 5 * 60 * 1000);
   setInterval(() => { if (host && !document.hidden) render(); }, 60 * 1000); // keeps times and code ages right
+
+  // Gmail changes the tab title ("Inbox (12) - …") the moment mail arrives or is read.
+  // That is the signal to refresh, so new mail shows in its block within seconds.
+  let titleCount = null;
+  let titleTimer = 0;
+  let lastTitleRefresh = 0;
+  function watchTitle() {
+    if (document.hidden || !onInbox() || !hasData() || state.data.sample) return;
+    const m = document.title.match(/\(([\d.,\s]+)\)/);
+    const n = m ? Number(m[1].replace(/\D/g, '')) : 0;
+    if (n === titleCount) return;
+    const first = titleCount === null;
+    titleCount = n;
+    if (first) return;
+    clearTimeout(titleTimer);
+    titleTimer = setTimeout(() => { lastTitleRefresh = Date.now(); refresh(true); },
+      Math.max(500, TITLE_GAP_MS - (Date.now() - lastTitleRefresh)));
+  }
+
+  // Coming back to the Gmail tab often means a site just sent you a code. Gmail may file it
+  // under a tab (Updates, Promotions…) whose mail does not change the count in the title,
+  // so look again twice while codes usually arrive. Leaving the tab cancels both.
+  const RECHECK_MS = [12 * 1000, 35 * 1000];
+  let rechecks = [];
+  function backToGmail() {
+    rechecks.forEach(clearTimeout);
+    rechecks = [];
+    if (document.hidden || !onInbox()) return;
+    refresh(false);
+    if (!hasData() || state.data.sample) return;
+    rechecks = RECHECK_MS.map((ms) => setTimeout(() => {
+      if (!document.hidden && onInbox() && Date.now() - lastFetch > 5000) refresh(true);
+    }, ms));
+  }
 
   // ------------------------------------------------------------------ place
   function schedule() {
@@ -104,8 +163,9 @@
 
   function sameAccount() {
     const me = state.data && state.data.me;
+    if (!me) return true;
     const page = pageEmail();
-    return !me || !page || me.toLowerCase() === page;
+    return !page || me.toLowerCase() === page;
   }
 
   function hasData() {
@@ -128,6 +188,7 @@
       host.id = 'ib-grid-host';
       shadow = host.attachShadow({ mode: 'open' });
       shadow.addEventListener('click', onClick);
+      shadow.addEventListener('scroll', closeMenu, true);
       main.prepend(host);
       render();
     } else if (main.firstChild !== host) {
@@ -148,7 +209,7 @@
   }
 
   async function refresh(force) {
-    if (state.loading) return;
+    if (state.loading) { if (force) queued = true; return; }
     if (!force && Date.now() - lastFetch < STALE_MS) return;
     state.loading = true;
     lastFetch = Date.now();
@@ -184,6 +245,21 @@
       if (arrived.length) pip.delivered(arrived.length, arrived[0].from);
       else pip.greet();
     }
+    if (queued) { queued = false; setTimeout(() => refresh(true), 200); }
+  }
+
+  function send(msg) {
+    return chrome.runtime.sendMessage(msg).catch(() => ({ ok: false, error: 'The extension was updated. Reload Gmail.' }));
+  }
+
+  function problem(res) {
+    if (res && res.signin) return 'Google needs your OK: open the extension settings and press Agree and connect.';
+    return (res && res.error) || 'unknown error';
+  }
+
+  function toast(text, bad) {
+    state.toast = { text, bad: !!bad, until: Date.now() + 6000 };
+    setTimeout(() => { if (state.toast && Date.now() >= state.toast.until) { state.toast = null; render(); } }, 6100);
   }
 
   // What Pip needs to know: unread from people, fresh codes, account alerts.
@@ -202,9 +278,14 @@
   // ------------------------------------------------------------------ actions
   function onClick(e) {
     const el = e.target.closest('[data-act]');
+    const inMenu = e.target.closest('.pop') || (el && el.dataset.act === 'menu');
+    if (state.menu && !inMenu) closeMenu();
     if (!el) return;
     const act = el.dataset.act;
-    if (act === 'open') {
+    if ((act === 'open' || act === 'search') && hasData() && state.data.sample) {
+      toast('This is sample mail. Connect your Gmail to open real conversations.');
+      render();
+    } else if (act === 'open') {
       state.read[el.dataset.th] = true;
       location.hash = '#inbox/' + el.dataset.th;
     } else if (act === 'search') {
@@ -232,7 +313,87 @@
       window.open(el.dataset.url, '_blank');
     } else if (act === 'pip' && pip) {
       pip.poke();
+    } else if (act === 'menu') {
+      openMenu(el);
+    } else if (act === 'move') {
+      const m = state.menu;
+      closeMenu();
+      if (m) moveSender(m.email, m.from, m.block, el.dataset.to);
+    } else if (act === 'unsub') {
+      state.ask = el.dataset.email;
+      render();
+    } else if (act === 'unsub-no') {
+      state.ask = '';
+      render();
+    } else if (act === 'unsub-yes') {
+      unsubscribe(el.dataset.email, el.dataset.from);
     }
+  }
+
+  // "Move": the menu opens next to the button, above the block edges.
+  function openMenu(el) {
+    const key = el.dataset.key;
+    if (state.menu && state.menu.key === key) { closeMenu(); return; }
+    const r = el.getBoundingClientRect();
+    const w = 232, h = 196;
+    const x = Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w));
+    const y = r.bottom + 4 + h > window.innerHeight ? Math.max(8, r.top - h - 4) : r.bottom + 4;
+    state.menu = { key, email: el.dataset.email, from: el.dataset.from, block: el.dataset.block, x, y };
+    render();
+    const first = shadow.querySelector('.pop button');
+    if (first) first.focus({ preventScroll: true });
+  }
+
+  function closeMenu() {
+    if (!state.menu) return;
+    state.menu = null;
+    if (host) render();
+  }
+
+  async function moveSender(email, from, fromBlock, to) {
+    // Show the move at once; the refresh after it brings the server's view.
+    const moved = [];
+    state.data.blocks.forEach((b) => {
+      b.items = b.items.filter((it) => {
+        if (it.email !== email) return true;
+        moved.push(it);
+        if (it.unread) b.unread = Math.max(0, b.unread - 1);
+        return false;
+      });
+    });
+    const target = state.data.blocks.find((b) => b.key === to);
+    if (target) {
+      target.items = moved.concat(target.items).sort((a, b) => b.ts - a.ts);
+      target.unread += moved.filter((it) => it.unread).length;
+    }
+    if (to !== 'noise' && state.data.noise) state.data.noise.senders = state.data.noise.senders.filter((s) => s.email !== email);
+    toast('Moving ' + from + ' to ' + TITLE[to] + '…');
+    render();
+    const res = await send({ type: 'move', email, to });
+    if (res && res.ok) {
+      toast(from + ' → ' + TITLE[to] + '. Their next mail goes there too.');
+      if (pip) pip.cheer('Moved to ' + TITLE[to]);
+    } else {
+      toast("Couldn't move: " + problem(res), true);
+    }
+    if (state.data && state.data.sample) render();
+    else refresh(true);
+  }
+
+  async function unsubscribe(email, from) {
+    state.ask = '';
+    state.unsub[email] = 'working';
+    render();
+    const res = await send({ type: 'unsubscribe', email });
+    if (res && res.ok) {
+      state.unsub[email] = res.how;
+      if (res.how === 'link') toast('Opened ' + from + "'s page: finish unsubscribing there.");
+      if (pip) pip.cheer(res.how === 'link' ? 'Finish on their page' : 'Unsubscribed');
+    } else {
+      state.unsub[email] = 'error';
+      toast("Couldn't unsubscribe: " + problem(res), true);
+    }
+    render();
   }
 
   function copyCode(el) {
@@ -271,7 +432,7 @@
     }
     shadow.querySelector('.wrap').className = 'wrap' + (pip ? ' with-pip' : '') + (dark ? ' dark' : '') + (intro ? ' intro' : '') +
       (state.motion === 'on' ? ' motion-on' : '');
-    shadow.querySelector('.view').innerHTML = bar(grid) + (grid ? blocks(dark) : skeleton ? skeletonGrid() : '');
+    shadow.querySelector('.view').innerHTML = bar(grid) + (grid ? blocks(dark) : skeleton ? skeletonGrid() : '') + (grid ? menu(dark) : '');
     if (grid) introDone = true;
     if (pip) pip.update(pipInfo());
 
@@ -283,14 +444,20 @@
 
   function bar(grid) {
     const n = state.note;
+    const t = state.toast && Date.now() < state.toast.until ? state.toast : null;
     let left;
     if (n) {
       left = '<span class="note">' + esc(n.text) + '</span>' +
         '<button class="btn primary" data-act="' + n.action + '"' + (n.url ? ' data-url="' + esc(n.url) + '"' : '') + '>' + esc(n.label) + '</button>';
+    } else if (hasData() && state.data.sample) {
+      left = '<span class="note">Sample mail, made up so you can look around.</span>' +
+        '<button class="btn primary" data-act="options">Connect your Gmail</button>';
     } else if (hasData()) {
       const live = Date.now() - state.data.at < 5 * 60 * 1000;
+      const resorting = state.data.settings && state.data.settings.resorting != null;
       left = '<span class="status"><span class="live' + (live ? ' on' : '') + '"></span>' +
-        (state.loading ? 'Updating…' : 'Updated ' + ago(state.data.at)) + '</span>';
+        (state.loading ? 'Updating…' : 'Updated ' + ago(state.data.at)) +
+        (resorting ? ' · sorting older mail into the new groups' : '') + '</span>';
     } else {
       left = '<span class="status"><span class="live"></span>Loading your inbox…</span>';
     }
@@ -299,19 +466,22 @@
       (grid
         ? '<button class="btn ghost" data-act="mode" data-mode="list">' + svg(ICON.list, 16) + '<span>List view</span></button>'
         : '<button class="btn ghost" data-act="mode" data-mode="grid">' + svg(ICON.grid, 16) + '<span>Block view</span></button>');
-    return '<div class="bar' + (grid ? '' : ' slim') + '">' + left + '<span class="grow"></span>' + right + '</div>';
+    // Messages about what you just did sit on the right, clear of Pip's speech bubble.
+    const toastHtml = t ? '<span class="toast' + (t.bad ? ' bad' : '') + '" role="status">' + esc(t.text) + '</span>' : '';
+    return '<div class="bar' + (grid ? '' : ' slim') + '">' + left + '<span class="grow"></span>' + toastHtml + right + '</div>';
   }
 
   function blocks(dark) {
     const list = state.data.blocks;
-    const main = list.filter((b) => b.key !== 'other').map((b, i) => block(b, dark, i)).join('');
-    const other = list.find((b) => b.key === 'other');
-    return '<div class="grid">' + main + (other ? block(other, dark, 4) : '') + '</div>';
+    return '<div class="grid">' + list.map((b, i) => block(b, dark, i)).join('') + noise(dark, list.length) + '</div>';
+  }
+
+  function color(key, dark) {
+    return (COLOR[key] || COLOR.noise)[dark ? 1 : 0];
   }
 
   function block(b, dark, index) {
-    const color = (COLOR[b.key] || COLOR.other)[dark ? 1 : 0];
-    const wide = b.key === 'other';
+    const c = color(b.key, dark);
     const items = b.items.map((it) => Object.assign({}, it, { unread: it.unread && !state.read[it.th] }));
     const unread = items.filter((it) => it.unread).length + Math.max(0, b.unread - b.items.filter((it) => it.unread).length);
     const bump = lastCounts[b.key] !== undefined && unread > lastCounts[b.key];
@@ -322,17 +492,13 @@
       body = '<div class="empty">' + svg(ICON.clear, 18) + '<span>' + EMPTY[b.key] + '</span></div>';
     } else if (b.key === 'codes') {
       body = codeRows(items);
-    } else if (wide) {
-      const first = items.slice(0, OTHER_ROWS).map(lineRow).join('');
-      const rest = items.slice(OTHER_ROWS);
-      body = first + (rest.length ? fold('other', rest.map(lineRow).join(''), 'Show ' + rest.length + ' more', 'Show less') : '');
     } else {
-      body = items.map(row).join('');
+      body = items.map((it) => row(it, b.key)).join('');
     }
 
-    return '<section class="blk' + (wide ? ' wide' : '') + '" style="--c:' + color + ';--i:' + index + '" aria-label="' + esc(b.title) + '">' +
+    return '<section class="blk" style="--c:' + c + ';--i:' + index + '" aria-label="' + esc(b.title) + '">' +
       '<header>' +
-        '<span class="ico">' + svg(ICON[b.key] || ICON.other, 18) + '</span>' +
+        '<span class="ico">' + svg(ICON[b.key] || ICON.noise, 18) + '</span>' +
         '<h2>' + esc(b.title) + '</h2>' +
         (unread ? '<span class="count' + (bump ? ' bump' : '') + '" aria-label="' + unread + ' unread">' + unread + '</span>' : '') +
         '<span class="grow"></span>' +
@@ -353,19 +519,75 @@
     return (it.unread ? ' unread' : '') + (fresh.has(it.th) ? ' fresh' : '');
   }
 
-  function row(it) {
-    return '<button class="row' + cls(it) + '" data-act="open" data-th="' + esc(it.th) + '">' +
-      '<span class="dot"></span>' +
-      '<span class="body"><span class="line"><span class="from">' + esc(it.from) + '</span><span class="time">' + when(it.ts) + '</span></span>' +
-      '<span class="sub"><span class="subj">' + esc(it.subj) + '</span>' + (it.snip ? '<span class="snip"> – ' + esc(it.snip) + '</span>' : '') + '</span></span>' +
-      '</button>';
+  function row(it, blockKey) {
+    return '<div class="item' + cls(it) + '">' +
+      '<button class="row" data-act="open" data-th="' + esc(it.th) + '">' +
+        '<span class="dot"></span>' +
+        '<span class="body"><span class="line"><span class="from">' + esc(it.from) + '</span><span class="time">' + when(it.ts) + '</span></span>' +
+        '<span class="sub"><span class="subj">' + esc(it.subj) + '</span>' + (it.snip ? '<span class="snip"> – ' + esc(it.snip) + '</span>' : '') + '</span></span>' +
+      '</button>' +
+      (blockKey && it.email ? moveButton('th:' + it.th, it.email, it.from, blockKey) : '') +
+      '</div>';
   }
 
-  function lineRow(it) {
-    return '<button class="row one' + cls(it) + '" data-act="open" data-th="' + esc(it.th) + '">' +
-      '<span class="dot"></span><span class="from">' + esc(it.from) + '</span>' +
-      '<span class="sub"><span class="subj">' + esc(it.subj) + '</span>' + (it.snip ? '<span class="snip"> – ' + esc(it.snip) + '</span>' : '') + '</span>' +
-      '<span class="time">' + when(it.ts) + '</span></button>';
+  function moveButton(key, email, from, blockKey) {
+    const open = state.menu && state.menu.key === key;
+    return '<button class="mv" data-act="menu" data-key="' + esc(key) + '" data-email="' + esc(email) + '" data-from="' + esc(from) + '" data-block="' + blockKey + '"' +
+      ' title="Move" aria-label="Move mail from ' + esc(from) + '" aria-haspopup="menu" aria-expanded="' + !!open + '">' + dots() + '</button>';
+  }
+
+  function menu(dark) {
+    const m = state.menu;
+    if (!m) return '';
+    return '<div class="pop" role="menu" aria-label="Move mail from ' + esc(m.from) + '" style="left:' + m.x + 'px;top:' + m.y + 'px">' +
+      '<div class="pop-h">Move mail from <b>' + esc(m.from) + '</b> to</div>' +
+      MOVE_TO.filter((k) => k !== m.block).map((k) =>
+        '<button role="menuitem" data-act="move" data-to="' + k + '"><span class="sw" style="--c:' + color(k, dark) + '">' +
+        svg(ICON[k], 16) + '</span>' + TITLE[k] + '</button>').join('') +
+      '<div class="pop-f">Their next mail goes there too.</div></div>';
+  }
+
+  // Noise is not listed mail by mail: who sends it, how much, and a way to stop it.
+  function noise(dark, index) {
+    const n = state.data.noise || { total: 0, senders: [] };
+    const auto = !!(state.data.settings && state.data.settings.autoClean);
+    const meta = n.total ? n.total + ' this week · ' + (auto ? 'kept out of your inbox' : 'still in your inbox') : 'Nothing this week';
+    const list = (n.senders || []).map(senderRow).join('');
+    return '<section class="blk wide noise" style="--c:' + color('noise', dark) + ';--i:' + index + '" aria-label="Noise">' +
+      '<header>' +
+        '<span class="ico">' + svg(ICON.noise, 18) + '</span>' +
+        '<h2>Noise</h2><span class="meta">' + esc(meta) + '</span>' +
+        '<span class="grow"></span>' +
+        (!auto && n.inInbox ? '<button class="pill" data-act="options">Keep my inbox clean</button>' : '') +
+        '<button class="icon open-all" data-act="search" data-q="' + esc(n.search || 'label:sorted-noise') + '" title="Open all in Gmail" aria-label="Open all Noise mail in Gmail">' + svg(ICON.open, 16) + '</button>' +
+      '</header>' +
+      (list ? '<div class="senders">' + list + '</div>'
+        : '<div class="empty small">' + svg(ICON.clear, 18) + '<span>No newsletters or promotions this week</span></div>') +
+      '</section>';
+  }
+
+  function senderRow(s) {
+    const st = state.unsub[s.email] || (s.unsubscribed ? 'one-click' : '');
+    let action = '';
+    if (state.ask === s.email) {
+      action = '<span class="ask">Stop their mail?</span>' +
+        '<button class="pill strong" data-act="unsub-yes" data-email="' + esc(s.email) + '" data-from="' + esc(s.name) + '">Unsubscribe</button>' +
+        '<button class="pill" data-act="unsub-no">Cancel</button>';
+    } else if (st === 'working') {
+      action = '<span class="done muted">Unsubscribing…</span>';
+    } else if (st === 'one-click' || st === 'email') {
+      action = '<span class="done">' + svg(ICON.check, 14) + 'Unsubscribed</span>';
+    } else if (st === 'link') {
+      action = '<span class="done muted">Finish on their page</span>';
+    } else if (s.canUnsubscribe) {
+      action = '<button class="pill" data-act="unsub" data-email="' + esc(s.email) + '">Unsubscribe</button>';
+    }
+    return '<div class="sender">' +
+      '<button class="who" data-act="search" data-q="' + esc('from:' + s.email) + '" title="' + esc(s.email) + '">' +
+        '<span class="name">' + esc(s.name) + '</span><span class="n">' + esc(s.count) + '</span></button>' +
+      '<span class="act">' + action + '</span>' +
+      moveButton('from:' + s.email, s.email, s.name, 'noise') +
+      '</div>';
   }
 
   function codeRows(items) {
@@ -399,13 +621,17 @@
 
   function skeletonGrid() {
     const card = (i, wide) => '<section class="blk skel' + (wide ? ' wide' : '') + '" style="--i:' + i + '"><header><span class="ico sk"></span><span class="sk w30"></span></header>' +
-      '<div class="rows">' + [70, 55, 80, 60].map((w) => '<div class="sk-row"><span class="sk w' + w + '"></span><span class="sk w' + (w - 20) + ' thin"></span></div>').join('') + '</div></section>';
+      '<div class="rows">' + (wide ? [60, 50] : [70, 55, 80, 60]).map((w) => '<div class="sk-row"><span class="sk w' + w + '"></span><span class="sk w' + (w - 20) + ' thin"></span></div>').join('') + '</div></section>';
     return '<div class="grid">' + [0, 1, 2, 3].map((i) => card(i)).join('') + card(4, true) + '</div>';
   }
 
   // ------------------------------------------------------------------ helpers
   function svg(d, size) {
     return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>';
+  }
+
+  function dots() {
+    return '<svg class="dots" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="18.5" r="1.7"/></svg>';
   }
 
   function esc(s) {
@@ -468,18 +694,22 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 .bar{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 2px 10px}
 .bar.slim{padding:4px 2px}
 .with-pip .bar{padding-left:58px}
-.status{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--t3);letter-spacing:.1px}
+.status{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-size:12px;color:var(--t3);letter-spacing:.1px}
 .live{width:7px;height:7px;border-radius:50%;background:var(--t3);opacity:.5}
 .live.on{background:#1e8e3e;opacity:1;box-shadow:0 0 0 0 rgba(30,142,62,.45);animation:beat 2.4s var(--ease) infinite}
 .dark .live.on{background:#6dd58c;box-shadow:0 0 0 0 rgba(109,213,140,.4)}
 @keyframes beat{0%{box-shadow:0 0 0 0 rgba(30,142,62,.4)}70%,100%{box-shadow:0 0 0 7px rgba(30,142,62,0)}}
-.note{font-size:13px;color:var(--t2)}
-.icon{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--t2);transition:background .2s,color .2s,transform .2s var(--ease)}
+.note,.toast{min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note{color:var(--t2)}
+.toast{color:var(--t1);padding:6px 12px;border-radius:10px;background:var(--hover);animation:pop .3s var(--ease)}
+.toast.bad{color:#b3261e;background:rgba(179,38,30,.08)}
+.dark .toast.bad{color:#f2b8b5;background:rgba(242,184,181,.1)}
+.icon{flex-shrink:0;width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--t2);transition:background .2s,color .2s,transform .2s var(--ease)}
 .icon:hover{background:var(--hover);color:var(--t1)}
 .icon:active{transform:scale(.92)}
 .spin svg{animation:spin .9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.btn{height:34px;padding:0 14px;border-radius:17px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;transition:background .2s,box-shadow .2s,transform .15s}
+.btn{flex-shrink:0;white-space:nowrap;height:34px;padding:0 14px;border-radius:17px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;transition:background .2s,box-shadow .2s,transform .15s}
 .btn.primary{background:var(--btn);color:var(--btn-t)}
 .btn.primary:hover{box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .btn.ghost{color:var(--t2);border:1px solid var(--line-2)}
@@ -517,22 +747,59 @@ h2{margin:0;font-size:15px;line-height:20px;font-weight:500;color:var(--t1);lett
 .row:hover{background:var(--hover)}
 .row:active{transform:scale(.995)}
 .dot{width:8px;height:8px;margin-top:6px;border-radius:50%;flex-shrink:0;background:transparent;transition:background .2s}
-.unread .dot,.unread>.row .dot{background:var(--c)}
+.unread .dot{background:var(--c)}
 .body{flex:1;min-width:0;display:flex;flex-direction:column}
 .line{display:flex;align-items:baseline;gap:8px;min-width:0}
 .from{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--t2)}
 .time{margin-left:auto;flex-shrink:0;font-size:12px;color:var(--t3);font-variant-numeric:tabular-nums}
 .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:var(--t3)}
 .subj{color:var(--t2)}
-.unread .from,.unread>.row .from,.unread .subj{font-weight:600;color:var(--t1)}
-.unread .time,.unread>.row .time{color:var(--t1);font-weight:500}
-.row.one{align-items:center;padding:7px 8px}
-.row.one .dot{margin-top:0}
-.row.one .from{width:200px;flex-shrink:0}
-.row.one .sub{flex:1;min-width:0}
-.row.one .time{margin-left:12px}
+.unread .from,.unread .subj{font-weight:600;color:var(--t1)}
+.unread .time{color:var(--t1);font-weight:500}
+.item{position:relative;border-radius:12px}
+.mv{position:absolute;right:4px;top:5px;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  color:var(--t2);background:var(--card);opacity:0;transition:opacity .15s,background .2s}
+.mv:hover{background:var(--hover);color:var(--t1)}
+.dots{fill:currentColor;stroke:none}
+.item:hover .mv,.sender:hover .mv,.mv:focus-visible,.mv[aria-expanded="true"]{opacity:1}
+.item:hover .time{visibility:hidden}
+
+/* the "Move" menu */
+.pop{position:fixed;z-index:10;width:232px;padding:6px;border-radius:16px;background:var(--card);border:1px solid var(--line);
+  box-shadow:0 4px 12px rgba(60,64,67,.15),0 18px 40px -14px rgba(60,64,67,.3);animation:menu .18s var(--ease)}
+.dark .pop{box-shadow:0 4px 14px rgba(0,0,0,.45)}
+@keyframes menu{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+.pop-h{padding:8px 10px 6px;font-size:12px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pop-h b{font-weight:500;color:var(--t2)}
+.pop button{width:100%;height:38px;display:flex;align-items:center;gap:10px;padding:0 10px;border-radius:10px;font-size:14px;color:var(--t1)}
+.pop button:hover,.pop button:focus-visible{background:var(--hover);outline:none}
+.sw{width:26px;height:26px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent)}
+.pop-f{padding:6px 10px 6px;font-size:12px;color:var(--t3)}
+
+/* Noise summary */
+.noise{height:auto}
+.meta{font-size:12.5px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.senders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 18px;padding:0 10px 12px}
+@media (max-width:900px){.senders{grid-template-columns:minmax(0,1fr)}}
+.sender{position:relative;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 38px 0 6px;border-radius:12px;transition:background .18s}
+.sender:hover{background:var(--hover)}
+.sender .mv{top:5px}
+.who{flex:1;min-width:0;display:flex;align-items:baseline;gap:10px;padding:8px 4px}
+.name{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--t2)}
+.n{flex-shrink:0;font-size:12px;color:var(--t3);font-variant-numeric:tabular-nums}
+.act{display:inline-flex;align-items:center;gap:6px;flex-shrink:0}
+.ask{font-size:12.5px;color:var(--t2)}
+.pill{height:28px;padding:0 12px;border-radius:14px;border:1px solid var(--line-2);font-size:12.5px;font-weight:500;color:var(--t2);
+  display:inline-flex;align-items:center;white-space:nowrap;transition:background .2s,color .2s,transform .15s}
+.pill:hover{background:var(--hover);color:var(--t1)}
+.pill:active{transform:scale(.96)}
+.pill.strong{background:var(--btn);border-color:var(--btn);color:var(--btn-t)}
+.pill.strong:hover{box-shadow:0 1px 3px rgba(0,0,0,.2);background:var(--btn);color:var(--btn-t)}
+header .pill{margin-right:2px}
+.done{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:500;color:var(--ok)}
+.done.muted{color:var(--t3);font-weight:400}
 .fresh{animation:arrive 2.6s var(--ease)}
-.fresh .dot,.fresh>.row .dot{animation:ping 1.4s var(--ease) 2}
+.fresh .dot{animation:ping 1.4s var(--ease) 2}
 @keyframes arrive{0%{background:color-mix(in srgb,var(--c) 22%,transparent);transform:translateY(-6px);opacity:.3}
   12%{opacity:1;transform:none}100%{background:transparent}}
 @keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 55%,transparent)}100%{box-shadow:0 0 0 8px transparent}}

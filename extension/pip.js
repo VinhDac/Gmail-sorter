@@ -1,7 +1,6 @@
-// Pip, the inbox buddy: a cute take on the Gmail "M" that sits in the corner of
+// Pip, the inbox buddy: a small envelope with a face that sits in the corner of
 // the blocks and reacts to what happens (new mail, loading, alerts, copied codes)
 // and, now and then, to nothing at all. Loaded before content.js.
-// Note: the Gmail logo is a Google trademark; this drawing is a fan-made riff on it.
 (() => {
   if (globalThis.__inboxPip) return;
 
@@ -9,7 +8,7 @@
 <button class="pip-btn" data-act="pip" aria-label="Pip, your inbox buddy. Click for a summary.">
 <svg class="pip" viewBox="0 0 48 46" width="42" height="40" aria-hidden="true" data-mood="idle">
   <g class="p-all">
-    <ellipse class="p-shadow" cx="24" cy="43.2" rx="12" ry="1.8"/>
+    <ellipse class="p-shadow" cx="24" cy="43.4" rx="12.5" ry="1.8"/>
     <g class="p-spark">
       <path d="M7 9l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z"/>
       <path d="M42 5l.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7z"/>
@@ -18,29 +17,25 @@
     <g class="p-zz"><text x="37" y="12">z</text><text x="42" y="6">z</text></g>
     <g class="p-dots"><circle cx="35" cy="9" r="1.4"/><circle cx="39.5" cy="9" r="1.4"/><circle cx="44" cy="9" r="1.4"/></g>
     <g class="p-body">
-      <g class="p-letter"><rect x="13" y="7" width="22" height="16" rx="2"/><path d="M17 12h14 M17 16h9"/></g>
-      <rect class="p-env" x="4.5" y="10" width="39" height="31" rx="9"/>
-      <path class="p-leg l" d="M10.5 15.5 V35.5"/>
-      <path class="p-leg r" d="M37.5 15.5 V35.5"/>
-      <g class="p-flap">
-        <path class="p-v" d="M10.5 15.5 L24 25 L37.5 15.5"/>
-        <path class="p-v-dark" d="M10.5 15.5 L15.5 19"/>
-        <path class="p-v-gold" d="M32.5 19 L37.5 15.5"/>
-      </g>
-      <circle class="p-stamp" cx="41.5" cy="10.5" r="3.4"/>
+      <path class="p-lid" d="M7.4 13L20.9 2.6Q24 .4 27.1 2.6L40.6 13Z"/>
+      <rect class="p-inside" x="4.5" y="10" width="39" height="31" rx="9"/>
+      <g class="p-letter"><rect x="13" y="7" width="22" height="23" rx="2.4"/><path d="M17 11.5h14 M17 15.5h9"/></g>
+      <path class="p-pocket" d="M5.2 15.6L20.9 25.4Q24 27.3 27.1 25.4L42.8 15.6A9 9 0 0 1 43.5 19V32A9 9 0 0 1 34.5 41H13.5A9 9 0 0 1 4.5 32V19A9 9 0 0 1 5.2 15.6Z"/>
+      <path class="p-flap" d="M5.2 15.6A9 9 0 0 1 13.5 10H34.5A9 9 0 0 1 42.8 15.6L27.1 25.4Q24 27.3 20.9 25.4Z"/>
+      <circle class="p-stamp" cx="41.5" cy="10.5" r="3.6"/>
       <g class="p-face">
         <g class="p-eyes">
-          <ellipse class="p-eye l" cx="19.6" cy="31.6" rx="1.9" ry="2.4"/>
-          <ellipse class="p-eye r" cx="28.4" cy="31.6" rx="1.9" ry="2.4"/>
+          <ellipse class="p-eye l" cx="19.4" cy="31.8" rx="2" ry="2.5"/><circle class="p-shine l" cx="20.1" cy="30.9" r=".65"/>
+          <ellipse class="p-eye r" cx="28.6" cy="31.8" rx="2" ry="2.5"/><circle class="p-shine r" cx="29.3" cy="30.9" r=".65"/>
         </g>
-        <path class="p-happy" d="M17.6 32.4 q2 -2.8 4 0 M26.4 32.4 q2 -2.8 4 0"/>
-        <path class="p-closed" d="M17.8 31.9 h3.6 M26.6 31.9 h3.6"/>
-        <path class="p-wink" d="M26.4 32.2 q2 -2.3 4 0"/>
-        <path class="p-brows" d="M17.6 28.6 l3.4 1 M30.4 28.6 l-3.4 1"/>
-        <circle class="p-cheek" cx="16.6" cy="35" r="1.8"/><circle class="p-cheek" cx="31.4" cy="35" r="1.8"/>
-        <path class="p-mouth smile" d="M22.2 35.4 q1.8 1.9 3.6 0"/>
-        <path class="p-mouth frown" d="M22.2 36.6 q1.8 -1.6 3.6 0"/>
-        <ellipse class="p-mouth oh" cx="24" cy="36" rx="1.3" ry="1.6"/>
+        <path class="p-happy" d="M17.2 32.6q2.2-3.1 4.4 0 M26.4 32.6q2.2-3.1 4.4 0"/>
+        <path class="p-closed" d="M17.5 32h3.8 M26.7 32h3.8"/>
+        <path class="p-wink" d="M26.4 32.5q2.2-2.6 4.4 0"/>
+        <path class="p-brows" d="M17.2 29.9l3.3-1.3 M30.8 29.9l-3.3-1.3"/>
+        <ellipse class="p-cheek" cx="15.6" cy="35.4" rx="2.1" ry="1.5"/><ellipse class="p-cheek" cx="32.4" cy="35.4" rx="2.1" ry="1.5"/>
+        <path class="p-mouth smile" d="M22.1 35.4q1.9 2.1 3.8 0"/>
+        <path class="p-mouth frown" d="M22.2 37q1.8-1.7 3.6 0"/>
+        <ellipse class="p-mouth oh" cx="24" cy="36.1" rx="1.3" ry="1.6"/>
         <path class="p-mouth flat" d="M22.6 36 h2.8"/>
       </g>
     </g>
@@ -54,47 +49,46 @@
 .pip-btn{display:block;width:46px;height:44px;padding:2px;margin:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;border-radius:14px;transition:background .2s}
 .pip-btn:hover{background:var(--hover)}
 .pip{display:block;overflow:visible;
-  --pip-body:#ffffff;--pip-edge:rgba(60,64,67,.16);--pip-line:#5f6368;--pip-eye:#202124;--pip-letter:#ffffff;--pip-ink:#4285f4;
-  --g-blue:#4285f4;--g-red:#ea4335;--g-red-dark:#c5221f;--g-yellow:#fbbc04;--g-green:#34a853;
-  --pip-red:#ea4335;--pip-amber:#fbbc04;--pip-blue:#4285f4;--pip-cheek:#f28b82}
-.dark .pip{--pip-body:#f8f9fa;--pip-edge:rgba(0,0,0,.4);--pip-line:#c4c7c5;--pip-letter:#e8eaed}
+  --pip-body:#ffcf5c;--pip-flap:#ffe394;--pip-inside:#f0b440;--pip-edge:#dc9c25;--pip-eye:#3a2a10;--pip-cheek:#ff8b73;
+  --pip-letter:#ffffff;--pip-ink:#cbb07c;--pip-line:#5f6368;--pip-spark:#f5b301;
+  --pip-red:#d93025;--pip-amber:#f28500;--pip-blue:#1a73e8}
+.dark .pip{--pip-edge:#c98a1a;--pip-line:#c4c7c5}
 .pip *{transform-box:view-box}
 .pip .p-all{transform-origin:24px 42px}
 .pip .p-body{transform-origin:24px 41px;animation:p-breathe 3.6s ease-in-out infinite}
 .p-shadow{fill:currentColor;color:var(--pip-line);opacity:.16}
-.p-env{fill:var(--pip-body);stroke:var(--pip-edge);stroke-width:1}
-.p-leg,.p-flap path{fill:none;stroke-width:6.2;stroke-linecap:round;stroke-linejoin:round}
-.p-leg.l{stroke:var(--g-blue)}
-.p-leg.r{stroke:var(--g-green)}
-.p-v{stroke:var(--g-red)}
-.p-v-dark{stroke:var(--g-red-dark)}
-.p-v-gold{stroke:var(--g-yellow)}
-.p-flap{transform-origin:24px 15.5px;transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
-.p-letter rect{fill:var(--pip-letter);stroke:var(--pip-edge);stroke-width:1}
+.p-lid,.p-inside,.p-pocket,.p-flap,.p-letter rect{stroke:var(--pip-edge);stroke-width:1.2;stroke-linejoin:round}
+.p-inside,.p-lid{fill:var(--pip-inside)}
+.p-pocket{fill:var(--pip-body)}
+/* The flap folds away upwards and shows behind the letter (the lid), then comes back down. */
+.p-flap{fill:var(--pip-flap);transform-origin:24px 11px;transition:transform .2s ease-out .16s}
+.p-lid{transform:scaleY(0);transform-origin:24px 12px;transition:transform .16s ease-in}
+.p-letter rect{fill:var(--pip-letter)}
 .p-letter path{fill:none;stroke:var(--pip-ink);stroke-width:1.5;stroke-linecap:round}
 .p-letter{transform:translateY(10px);transition:transform .45s cubic-bezier(.3,1.5,.5,1) .1s}
-.p-stamp{fill:var(--stamp,transparent);transform-box:fill-box;transform-origin:center;transition:fill .4s}
+.p-stamp{fill:var(--stamp,transparent);stroke:var(--stamp-ring,transparent);stroke-width:1.4;transform-box:fill-box;transform-origin:center;transition:fill .4s}
 .p-eye{fill:var(--pip-eye);transform-box:fill-box;transform-origin:center;transition:transform .09s}
+.p-shine{fill:#fff;transition:opacity .09s}
 .p-eyes{transform:translate(var(--ex,0px),var(--ey,0px));transition:transform .22s ease-out}
 .p-happy,.p-closed,.p-wink,.p-brows,.p-mouth{fill:none;stroke:var(--pip-eye);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .p-mouth.oh{fill:var(--pip-eye);stroke:none}
-.p-cheek{fill:var(--pip-cheek);opacity:.35}
-.p-eye,.p-cheek,.p-stamp,.p-shadow,.p-spark path,.p-dots circle,.p-zz text{stroke:none}
+.p-cheek{fill:var(--pip-cheek);opacity:.55}
+.p-eye,.p-shine,.p-cheek,.p-shadow,.p-spark path,.p-dots circle,.p-zz text{stroke:none}
 .p-happy,.p-closed,.p-wink,.p-brows,.p-mouth.frown,.p-mouth.oh,.p-mouth.flat,.p-zz,.p-dots,.p-spark{display:none}
 .p-zz text{font:700 7px "Google Sans",Arial,sans-serif;fill:var(--pip-line)}
 .p-dots circle{fill:var(--pip-line)}
-.p-spark path{fill:var(--pip-amber)}
+.p-spark path{fill:var(--pip-spark)}
 
 /* moods */
 .pip[data-mood="happy"] .p-eyes{display:none}
 .pip[data-mood="happy"] .p-happy{display:inline}
-.pip[data-mood="happy"] .p-cheek{opacity:.6}
+.pip[data-mood="happy"] .p-cheek{opacity:.85}
 .pip[data-mood="sleep"] .p-eyes,.pip[data-mood="sleep"] .p-mouth.smile{display:none}
 .pip[data-mood="sleep"] .p-closed,.pip[data-mood="sleep"] .p-mouth.flat,.pip[data-mood="sleep"] .p-zz{display:inline}
 .pip[data-mood="sleep"] .p-body{animation-duration:5.5s}
 .pip[data-mood="sleep"] .p-zz text{animation:p-z 2.8s ease-in infinite}
 .pip[data-mood="sleep"] .p-zz text+text{animation-delay:1.4s}
-.pip[data-mood="wink"] .p-eye.r{display:none}
+.pip[data-mood="wink"] .p-eye.r,.pip[data-mood="wink"] .p-shine.r{display:none}
 .pip[data-mood="wink"] .p-wink{display:inline}
 .pip[data-mood="thinking"] .p-eyes{--ey:-1.4px;--ex:1.2px}
 .pip[data-mood="thinking"] .p-mouth.smile{display:none}
@@ -112,8 +106,10 @@
 
 /* one-off moves */
 .pip.blink .p-eye{transform:scaleY(.1)}
-.pip.open .p-flap{transform:translateY(-6px) scaleY(.45)}
-.pip.open .p-letter{transform:translateY(-3px)}
+.pip.blink .p-shine{opacity:0}
+.pip.open .p-flap{transform:scaleY(0);transition:transform .13s ease-in}
+.pip.open .p-lid{transform:none;transition:transform .24s cubic-bezier(.3,1.5,.5,1) .12s}
+.pip.open .p-letter{transform:translateY(-3.5px)}
 .pip.hop .p-all{animation:p-hop .65s cubic-bezier(.3,.7,.4,1)}
 .pip.wiggle .p-all{animation:p-wiggle .7s ease-in-out}
 .pip.spin .p-all{transform-origin:24px 28px;animation:p-spin .8s cubic-bezier(.5,0,.3,1)}
@@ -174,7 +170,9 @@
     function paint() {
       if (!alive()) return;
       svg.dataset.mood = temp || (asleep ? 'sleep' : loading ? 'thinking' : base);
-      svg.style.setProperty('--stamp', info.account ? 'var(--pip-red)' : info.codes ? 'var(--pip-amber)' : info.people ? 'var(--pip-blue)' : 'transparent');
+      const stamp = info.account ? 'var(--pip-red)' : info.codes ? 'var(--pip-amber)' : info.people ? 'var(--pip-blue)' : '';
+      svg.style.setProperty('--stamp', stamp || 'transparent');
+      svg.style.setProperty('--stamp-ring', stamp ? 'var(--card)' : 'transparent');
     }
 
     function mood(m, ms) {
@@ -341,6 +339,14 @@
         wake();
         mood('wink', 1200);
         act('hop', 650);
+      },
+
+      // Something you asked for worked (moved a sender, unsubscribed).
+      cheer(text) {
+        wake();
+        mood('happy', 1400);
+        act('hop', 650);
+        if (text) say(text, 2600);
       },
 
       poke() {

@@ -17,6 +17,11 @@ h2{margin:0;font-size:16px;line-height:24px;font-weight:500}
 .hint{margin:6px 0 0;color:var(--t2)}
 .steps{margin:10px 0 18px;padding-left:20px;color:var(--t2)}
 .steps li{margin:4px 0}
+a{color:var(--btn)}
+.notice{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--hover);font-size:13px;line-height:20px;color:var(--t2)}
+.notice h3{margin:0 0 4px;font-size:13px;font-weight:500;color:var(--t1)}
+.notice p{margin:0}
+.notice p+p{margin-top:6px}
 code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:12.5px;padding:1px 5px;border-radius:5px;background:var(--hover)}
 label{display:block;font-size:12px;font-weight:500;color:var(--t2);margin-bottom:6px}
 .field input{width:100%;height:48px;padding:0 14px;border:1px solid var(--line-2);border-radius:12px;background:transparent;color:var(--t1);

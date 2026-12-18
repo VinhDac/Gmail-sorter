@@ -6,10 +6,10 @@
 <style>
 :root{--bg:#f6f8fc;--card:#fff;--line:rgba(31,31,31,.08);--line-2:rgba(31,31,31,.16);--hover:rgba(31,31,31,.05);
   --t1:#1f1f1f;--t2:#444746;--t3:#5e5e5e;--btn:#0b57d0;--btn-t:#fff;--ok:#146c2e;--sk:rgba(31,31,31,.07);
-  --people:#0b57d0;--codes:#a15c00;--account:#b3261e;--google:#146c2e;--other:#5e5e5e;--ease:cubic-bezier(.2,.8,.2,1)}
+  --people:#0b57d0;--codes:#a15c00;--account:#b3261e;--updates:#146c2e;--noise:#5e5e5e;--ease:cubic-bezier(.2,.8,.2,1)}
 @media (prefers-color-scheme:dark){:root{--bg:#131314;--card:#1e1f20;--line:rgba(255,255,255,.08);--line-2:rgba(255,255,255,.16);--hover:rgba(255,255,255,.06);
   --t1:#e3e3e3;--t2:#c4c7c5;--t3:#9aa0a6;--btn:#a8c7fa;--btn-t:#062e6f;--ok:#6dd58c;--sk:rgba(255,255,255,.07);
-  --people:#a8c7fa;--codes:#fdd663;--account:#f2b8b5;--google:#6dd58c;--other:#a8a8a8}}
+  --people:#a8c7fa;--codes:#fdd663;--account:#f2b8b5;--updates:#6dd58c;--noise:#a8a8a8}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--t1);font:15px/21px "Google Sans",Roboto,-apple-system,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
@@ -85,6 +85,12 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 .empty{display:flex;align-items:center;gap:10px;padding:6px 16px 16px;font-size:14px;color:var(--t3)}
 .empty svg{padding:4px;border-radius:50%;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
 .note{padding:18px 16px;font-size:14px;color:var(--t2)}
+.meta{margin-left:auto;padding-right:8px;font-size:12.5px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 12px;border-radius:14px;transition:background .15s}
+.srow:active{background:var(--hover)}
+.srow .from{flex:1}
+.n{font-size:13px;color:var(--t3);font-variant-numeric:tabular-nums}
+.tag{font-size:12px;font-weight:500;color:var(--ok)}
 .note .bigbtn{margin-top:12px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;padding:10px 18px;border-radius:20px;
   background:#1f1f1f;color:#fff;font-size:14px;transition:opacity .25s,transform .3s var(--ease);pointer-events:none}
@@ -114,14 +120,14 @@ var PAYLOAD = <?!= payload ?>;
     people: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M5 20c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5',
     codes: 'M8 20a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9z M11.2 12.3L20 3.5 M17 6.5l2.5 2.5 M14.5 9l2 2',
     account: 'M12 3.5l7 2.8v5.4c0 4.2-3 7.6-7 8.8-4-1.2-7-4.6-7-8.8V6.3z M9.5 12l2 2 3.5-4',
-    google: 'M5 5h5v5H5z M14 5h5v5h-5z M5 14h5v5H5z M14 14h5v5h-5z',
-    other: 'M4 13l2.5-8h11L20 13v6H4z M4 13h4.5l1.5 2.5h4l1.5-2.5H20',
+    updates: 'M6 3.5h12v17l-3-1.8-3 1.8-3-1.8-3 1.8z M9 8.5h6 M9 12.5h6',
+    noise: 'M9.8 19.5a2.3 2.3 0 0 0 4.4 0 M9.6 5.6A4.6 4.6 0 0 1 16.6 9.5v4l1.6 2.6H11 M7.6 9.3v4.2L6 16.1h2.6 M4 4l16 16',
     copy: 'M9 9h10v11H9z M15 9V4H5v11h4',
     check: 'M5 12.5l4.5 4.5L19 7.5',
     chevron: 'M6 9l6 6 6-6'
   };
-  var EMPTY = { people: 'No new mail from people', codes: 'No codes right now', account: 'Nothing needs your attention', google: 'No news from Google', other: 'Nothing else' };
-  var SHOW = { people: 4, codes: 3, account: 3, google: 3, other: 2 };
+  var EMPTY = { people: 'No new mail from people', codes: 'No codes right now', account: 'Nothing needs your attention', updates: 'No receipts or updates' };
+  var SHOW = { people: 4, codes: 3, account: 3, updates: 3, noise: 4 };
   var FRESH_MS = 15 * 60 * 1000;
   var EARLIER_MS = 24 * 3600 * 1000;
   var data = PAYLOAD;
@@ -143,6 +149,9 @@ var PAYLOAD = <?!= payload ?>;
   }
   function gmailLink(th) {
     return 'https://mail.google.com/mail/?authuser=' + encodeURIComponent(data.me || '') + '#inbox/' + encodeURIComponent(th);
+  }
+  function gmailSearch(q) {
+    return 'https://mail.google.com/mail/?authuser=' + encodeURIComponent(data.me || '') + '#search/' + encodeURIComponent(q);
   }
 
   function row(it) {
@@ -199,6 +208,22 @@ var PAYLOAD = <?!= payload ?>;
       (unread ? '<span class="count">' + unread + '</span>' : '') + '</div>' + body + '</section>';
   }
 
+  // Noise is a short list of who sends it. Unsubscribing happens in Gmail on the computer.
+  function noiseCard(n, i) {
+    n = n || { total: 0, senders: [] };
+    var auto = !!(data.settings && data.settings.autoClean);
+    var meta = n.total ? n.total + ' this week · ' + (auto ? 'kept out of your inbox' : 'still in your inbox') : 'Nothing this week';
+    var rows = (n.senders || []).map(function (x) {
+      return '<a class="srow" href="' + gmailSearch('from:' + x.email) + '"><span class="from">' + esc(x.name) + '</span>' +
+        (x.unsubscribed ? '<span class="tag">Unsubscribed</span>' : '') + '<span class="n">' + x.count + '</span></a>';
+    });
+    var body = rows.length
+      ? '<div class="rows">' + rows.slice(0, SHOW.noise).join('') + (rows.length > SHOW.noise ? fold('noise', rows.slice(SHOW.noise).join(''), rows.length - SHOW.noise) : '') + '</div>'
+      : '<div class="empty">' + svg(ICON.check, 22) + '<span>No newsletters or promotions this week</span></div>';
+    return '<section class="card" style="--c:var(--noise);--i:' + i + '" aria-label="Noise">' +
+      '<div class="head"><span class="ico">' + svg(ICON.noise, 19) + '</span><h2>Noise</h2><span class="meta">' + esc(meta) + '</span></div>' + body + '</section>';
+  }
+
   function render(intro) {
     var status = document.getElementById('status');
     if (!data || !data.ok) {
@@ -208,12 +233,15 @@ var PAYLOAD = <?!= payload ?>;
       return;
     }
     var live = Date.now() - data.at < 5 * 60 * 1000;
-    status.innerHTML = '<span class="live' + (live ? ' on' : '') + '"></span><span>' + (loading ? 'Updating…' : 'Updated ' + ago(data.at)) + '</span>';
+    var resorting = data.settings && data.settings.resorting != null;
+    status.innerHTML = '<span class="live' + (live ? ' on' : '') + '"></span><span>' + (loading ? 'Updating…' : 'Updated ' + ago(data.at)) +
+      (resorting ? ' · sorting older mail' : '') + '</span>';
     var byKey = {};
     data.blocks.forEach(function (b) { byKey[b.key] = b; });
     var html = byKey.codes ? hero(byKey.codes) : '';
-    var order = ['people', 'codes', 'account', 'google', 'other'];
+    var order = ['people', 'codes', 'account', 'updates'];
     html += order.filter(function (k) { return byKey[k]; }).map(function (k, i) { return card(byKey[k], i + 1); }).join('');
+    html += noiseCard(data.noise, order.length + 1);
     root.className = 'stack' + (intro ? '' : ' no-intro');
     root.innerHTML = html;
   }

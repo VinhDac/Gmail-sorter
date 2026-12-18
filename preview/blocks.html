@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <title>Inbox (12) - alex.doe@example.com - Gmail</title>
 <!-- Local preview of the extension: a Gmail-like page, a fake chrome.* API and the real content.js.
-     1. node test/sim.js --preview      (makes preview/blocks-data.json from the fake Gmail)
-     2. python -m http.server 8765      (in the repo folder)
-     3. open http://localhost:8765/preview/blocks.html#inbox   (?dark for the dark theme)
-     Press the refresh button in the preview to see a new mail arrive. -->
+     1. python -m http.server 8765      (in the repo folder)
+     2. open http://localhost:8765/preview/blocks.html#inbox   (?dark for the dark theme)
+     The mail is extension/sample.json, shown as if it were a connected inbox.
+     Press the refresh button in the preview to see a new mail arrive. Move and Unsubscribe answer as if they worked. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@600&display=swap">
 <style>
   body{margin:0;font:14px Roboto,Arial,sans-serif;background:#f6f8fc;color:#1f1f1f}
@@ -61,6 +61,8 @@
     },
     runtime: {
       sendMessage: async (m) => {
+        if (m.type === 'move') { await new Promise((r) => setTimeout(r, 600)); return { ok: true, moved: 1 }; }
+        if (m.type === 'unsubscribe') { await new Promise((r) => setTimeout(r, 800)); return { ok: true, how: 'one-click' }; }
         if (m.type !== 'blocks') return;
         await new Promise((r) => setTimeout(r, calls ? 700 : 900));
         const d = JSON.parse(JSON.stringify(DATA));
@@ -68,14 +70,17 @@
         if (calls++ > 0) {
           // A new mail arrives on every refresh after the first load.
           const people = d.blocks.find((b) => b.key === 'people');
-          people.items.unshift({ th: 'new' + calls, from: 'Jamie Fox', subj: 'Quick question about Friday', snip: 'Are we still on for 3pm?', ts: Date.now(), unread: true });
+          people.items.unshift({ th: 'new' + calls, from: 'Jamie Fox', email: 'jamie.fox@example.com', subj: 'Quick question about Friday', snip: 'Are we still on for 3pm?', ts: Date.now(), unread: true });
           people.unread += 1;
         }
         return d;
       }
     }
   };
-  fetch('blocks-data.json').then((r) => r.json()).then((d) => {
+  fetch('../extension/sample.json', { cache: 'no-store' }).then((r) => r.json()).then((d) => {
+    d.sample = false;
+    d.me = 'alex.doe@example.com';
+    d.blocks.forEach((b) => b.items.forEach((it) => { it.ts = Date.now() - it.age * 60000; }));
     DATA = d;
     const rows = d.blocks.flatMap((b) => b.items).sort((a, b) => b.ts - a.ts);
     document.getElementById('list').innerHTML = rows.map((r) => '<tr><td style="width:180px;font-weight:' + (r.unread ? 700 : 400) + '">' + r.from + '</td><td>' + r.subj + ' – ' + r.snip + '</td></tr>').join('');

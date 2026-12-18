@@ -1,18 +1,18 @@
 # Inbox blocks: hướng dẫn tiếng Việt
 
-Mở Gmail trên máy tính, trang chính được chia sẵn thành 5 khối:
+Mở Gmail trên máy tính, trang chính được chia theo việc bạn cần làm:
 
 | Khối | Nội dung |
 |---|---|
-| **People** | Thư do người thật viết, và thư công ty trả lời bạn |
+| **People** | Thư do người thật viết: trả lời, nhà tuyển dụng, mời phỏng vấn, bài test, offer |
 | **Codes** | Mã OTP, hiện sẵn số để bấm **Copy** |
-| **Accounts** | Cảnh báo đăng nhập, đổi mật khẩu, app xin quyền |
-| **Google** | Thư từ các dịch vụ Google |
-| **Other** | Mọi thứ còn lại, thu gọn ở dưới cùng |
+| **Accounts** | Cảnh báo bảo mật thật: đăng nhập lạ, đổi mật khẩu, app xin quyền |
+| **Updates** | Hóa đơn, đơn hàng, vé, giao hàng, sao kê, thư tự động "đã nhận hồ sơ" hay "rất tiếc" |
+| **Noise** | Quảng cáo, bản tin, job alert, mạng xã hội. Không liệt kê từng thư, chỉ hiện ai gửi nhiều nhất, kèm nút **Unsubscribe** |
 
-Góc trên có **Pip**, một chữ M nhỏ phản ứng theo hộp thư của bạn.
+Góc trên có **Pip**, một phong bì nhỏ có mặt, phản ứng theo hộp thư của bạn.
 
-Mọi thứ chạy trong tài khoản Google của chính bạn, không đi qua máy chủ của ai. Script chỉ đọc phần đầu thư và **không bao giờ xóa thư**.
+Mọi thứ chạy trong tài khoản Google của chính bạn, không đi qua máy chủ của ai. Script đọc phần đầu và đoạn xem trước của thư; nếu đoạn xem trước của thư mã không có mã thì nó mở thư đó để lấy. Script **không bao giờ xóa thư** và không tự gắn sao: sao là của bạn. Chi tiết: [PRIVACY.md](PRIVACY.md).
 
 ---
 
@@ -31,7 +31,7 @@ Người chia sẻ sẽ gửi bạn **link project mẫu**. Nếu không có lin
    - Bấm **Advanced** (Nâng cao) → **Go to … (unsafe)** → **Allow** (Cho phép).
 5. Thấy dòng `Setup done…` ở khung nhật ký bên dưới là xong.
 
-   Nếu hộp thư nhiều, dòng đó sẽ báo *"so far"*: phần còn lại tự chạy tiếp 10 phút một lần, bạn không cần làm gì thêm.
+   Nếu hộp thư nhiều, dòng đó sẽ báo *"so far"*: phần còn lại tự chạy tiếp 5 phút một lần, bạn không cần làm gì thêm.
 
 ### 2. Mở cổng cho extension
 1. Bấm **Triển khai** (Deploy) → **Tùy chọn triển khai mới** (New deployment) → ⚙️ → **Ứng dụng web** (Web app).
@@ -43,12 +43,12 @@ Người chia sẻ sẽ gửi bạn **link project mẫu**. Nếu không có lin
 2. Giải nén ra **một chỗ cố định**, ví dụ `Documents\Inbox blocks`. Chrome chạy extension trực tiếp từ thư mục này, nên đừng xóa nó sau khi cài.
 3. Mở `chrome://extensions` → bật **Chế độ dành cho nhà phát triển** (Developer mode) ở góc phải trên → **Tải tiện ích đã giải nén** (Load unpacked) → chọn thư mục vừa giải nén.
 4. Bấm 🧩 trên thanh Chrome → **Inbox blocks**. Trong trang cài đặt:
-   - Dán link vào ô **Web app URL** → **Save and test**.
+   - Dán link vào ô **Web app URL** → **Agree and connect**. Muốn xem thử trước thì bấm **Try it with sample mail**.
    - Thấy dòng xanh *Connected* là được.
 5. Tải lại Gmail.
 
 **Tùy chọn trong trang cài đặt:**
-- **Clean my inbox automatically:** thư tự động tự rời inbox. Không thư nào bị xóa.
+- **Keep my inbox clean:** Noise rời inbox ngay, mã OTP sau 30 phút, Updates sau 3 ngày. People, Accounts và thư gắn sao luôn ở lại. Không thư nào bị xóa. Trước khi bật, trang này cho biết bao nhiêu thư sẽ rời inbox.
 - **Always animate:** bật hiệu ứng ngay cả khi máy đang để chế độ giảm chuyển động.
 
 ### 4. Trên điện thoại (không bắt buộc)
@@ -65,7 +65,9 @@ Người chia sẻ sẽ gửi bạn **link project mẫu**. Nếu không có lin
 - **Nút ↗ ở góc khối:** mở cả nhóm thư đó trong Gmail.
 - **List view:** quay về danh sách Gmail gốc.
 - **Bấm vào Pip:** nghe tóm tắt một dòng.
-- **Thư xếp sai khối:** chuyển thư đó sang nhãn `Sorted/…` đúng trong Gmail. Khoảng 10 phút sau script tự học và nhớ người gửi đó.
+- **Chờ mã OTP:** bấm gửi mã ở trang khác rồi quay lại tab Gmail. Các khối tự kiểm tra lại 2 lần trong 40 giây sau đó, kể cả khi Gmail để thư mã ngoài tab Primary.
+- **Thư xếp sai khối:** rê chuột vào thư → bấm **⋮** → chọn People, Updates hoặc Noise. Thư gần đây của người gửi đó chuyển ngay, thư sau của họ cũng vào đó. Chuyển nhãn `Sorted/…` trong Gmail cũng được: khoảng 5 phút sau script tự học.
+- **Bớt thư rác:** dải Noise ở cuối liệt kê ai gửi nhiều nhất tuần này. Bấm **Unsubscribe** rồi xác nhận. Phần lớn chỉ cần một lần bấm; vài nơi sẽ mở trang của họ để bạn bấm nốt.
 
 ## Dừng hoặc gỡ
 - **Tắt các khối:** gỡ extension trong `chrome://extensions`.
@@ -97,7 +99,22 @@ Chỉ làm một lần.
 2. **Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản: Phiên bản mới → Triển khai.** Link giữ nguyên.
 
    Nếu bỏ bước này, Web app vẫn chạy code cũ.
+
+   Bản mới có đổi luật xếp thư thì thư trong 30 ngày gần nhất tự được xếp lại. Người gửi bạn đã tự chuyển vẫn giữ nguyên chỗ.
 3. **Extension:** tải file zip mới trong [Releases](https://github.com/VinhDac/Gmail-sorter/releases/latest), giải nén đè lên thư mục cũ, rồi bấm nút tải lại ↻ trên thẻ Inbox blocks trong `chrome://extensions`.
+
+### Từ bản 1.x lên 2.0
+Làm đúng thứ tự, để bản cũ không chạy lẫn với nhãn mới.
+1. Trong Apps Script, chạy hàm **`uninstall`**. Hàm này chỉ tắt hẹn giờ.
+2. Dán đè **cả 5 file** → **Lưu**.
+3. Đăng phiên bản mới cho Web app như bước 2 ở trên.
+4. Chạy hàm **`setup`** một lần. Nếu Google hỏi quyền lại thì cho phép: script giờ cần mở link hủy đăng ký.
+
+   Nhãn tự đổi: `Sorted/Security` thành `Sorted/Accounts`, `Sorted/Updates` thành `Sorted/Noise`; Applications, Money, Shopping, Google, Job alerts gộp vào People, Updates và Noise. Sau đó inbox và 60 ngày gần nhất được xếp lại theo luật mới, thư mới nhất trước, mất khoảng nửa tiếng.
+
+   Những gì bản 1.x tự học không được giữ lại, vì nó có thể nhầm nhãn do chính nó gắn là do bạn chuyển. Người gửi nào bạn từng tự chuyển thì chuyển lại một lần bằng **⋮**.
+5. Cài extension 2.0 rồi tải lại Gmail.
+6. Trong trang cài đặt extension: **Remove stars** gỡ các sao bản cũ đã tự gắn. Sao bạn tự gắn vẫn giữ nguyên.
 
 ## Cài không cần project mẫu
 Làm như mục 1, nhưng thay vì tạo bản sao, bạn tự tạo project và dán 5 file như phần *Dành cho người chia sẻ* (bước 1–3). Sau đó chạy `setup` ngay trong project đó và làm tiếp mục 2, 3.

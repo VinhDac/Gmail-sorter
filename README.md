@@ -1,14 +1,14 @@
 # Inbox blocks
 
-Your Gmail home page, split into five blocks, so you know where to look the moment you open it.
+Your Gmail home page, sorted by what you need to do, so you know where to look the moment you open it.
 
 | Block | What lands there |
 |---|---|
-| **People** | Mail written by a person, messages forwarded by LinkedIn, Upwork and similar, files shared with you, and replies from companies you applied to |
+| **People** | Mail written by a person: replies, recruiters, interview invitations, tests and offers, messages forwarded by LinkedIn, Upwork and similar, files shared with you |
 | **Codes** | One-time codes. The code is shown in the block, so you can copy it without opening the mail |
-| **Accounts** | Sign-in alerts, password changes, apps asking for access, new accounts |
-| **Google** | Mail from Google services (Search Console, AdSense, Cloud, Play…) |
-| **Other** | Newsletters, promotions, job alerts, bills, orders. Folded away at the bottom |
+| **Accounts** | Real security alerts: new sign-ins, password changes, apps asking for access |
+| **Updates** | Receipts, orders, tickets, deliveries, statements, and the automatic "we got your application" and "we went with someone else" replies |
+| **Noise** | Promotions, newsletters, job alerts, social notifications. Not listed mail by mail: a short list of who sends the most, each with **Unsubscribe** |
 
 ![Inbox blocks in Gmail](docs/desktop-light.png)
 
@@ -18,11 +18,16 @@ Your Gmail home page, split into five blocks, so you know where to look the mome
 
 ## How it works
 
-- **A Google Apps Script** in your own Google account sorts new mail every 10 minutes and gives each message a `Sorted/…` label. It reads only the headers and preview text, and never deletes anything.
-- **A Chrome extension** draws the blocks on the Gmail inbox page. It gets its data from the script, which you publish as a web app that only you can open.
+- **A Google Apps Script** in your own Google account sorts new mail every 5 minutes and gives each message a `Sorted/…` label. It reads headers and preview text; when a code mail's preview doesn't show the code, it opens that mail to find it. It never deletes mail and never stars it: stars are yours.
+- **A Chrome extension** draws the blocks on the Gmail inbox page. It gets its data from the script, which you publish as a web app that only you can open. When Gmail shows new mail, the blocks follow within seconds.
 - **A phone page**: the same web app link opened on your phone shows the blocks as a page you can add to your home screen.
 
-There is no server in between. Everything runs in your Google account and your browser.
+There is no server in between. Everything runs in your Google account and your browser. The details are in the [privacy policy](PRIVACY.md).
+
+Mail is sorted by these signals, in this order:
+1. **Yours.** Mail from people you have written to goes to People. Senders you have moved stay where you put them.
+2. **Gmail's.** The Promotions and Social tabs, mailing-list headers, and Gmail's "important" mark.
+3. **A few clear words**, for codes, security alerts, receipts and replies to job applications.
 
 The look stays close to Gmail: neutral colours, Gmail's fonts, light and dark themes. Motion is small and has a job to do:
 - new mail glows briefly when it arrives;
@@ -34,25 +39,26 @@ Reduced-motion settings are respected.
 
 ## Meet Pip
 
-Pip is a cute take on the Gmail "M". It lives in the top corner of the blocks, and its moods follow your inbox:
+Pip is a small envelope with a face. It lives in the top corner of the blocks, and its moods follow your inbox:
 
 ![Pip's moods](docs/pip.png)
 
 | When | Pip |
 |---|---|
 | The blocks are updating | thinks, with three bouncing dots |
-| New mail arrives | the flap lifts, a letter peeks out, sparkles and a hop, plus a bubble naming the sender |
+| New mail arrives | the flap opens, a letter slides out, sparkles and a hop, plus a bubble naming the sender |
 | An account alert is unread | looks surprised, its badge turns red and it shakes now and then |
 | You copy a code | winks |
+| You move a sender or unsubscribe | cheers with a hop |
 | Something fails | frowns |
 | You've been away for 90 seconds | naps (zz…), then stretches awake when you're back |
 | Any other time | breathes, blinks, follows your pointer with its eyes, and now and then looks around, hops, wiggles or spins |
 
-The small badge on Pip's corner shows what matters most right now: red for account alerts, yellow for a fresh code, blue for mail from people. Click Pip for a one-line summary.
+The small badge on Pip's corner shows what matters most right now: red for account alerts, orange for a fresh code, blue for mail from people. Click Pip for a one-line summary.
 
 If your computer asks apps to reduce motion, Pip only blinks and changes face. Turn on **Always animate** in the settings to see everything.
 
-*The Gmail logo is a trademark of Google LLC. Pip is a fan-made drawing inspired by it; this project is not affiliated with Google.*
+*Gmail is a trademark of Google LLC. This project is not made or endorsed by Google.*
 
 ## Install
 
@@ -87,28 +93,29 @@ Everyone runs their own copy: the script lives in your own Google account, so yo
 ### 3. The Chrome extension
 1. Download `inbox-blocks-extension-….zip` from the [latest release](https://github.com/VinhDac/Gmail-sorter/releases/latest) and unzip it somewhere permanent, for example `Documents/Inbox blocks`. Or use the [`extension`](extension) folder of this repo.
 2. Open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked**, then select that folder.
-3. Click the extension's icon. Paste the web app URL and press **Save and test**.
+3. Click the extension's icon. Paste the web app URL and press **Agree and connect**. Want to look around before you set up the script? **Try it with sample mail** on the same page shows the blocks with made-up mail.
 4. Reload Gmail.
 
 ### 4. On your phone (optional)
 1. Open the same web app URL on your phone, signed in to the same Google account. The settings page has a **Copy phone link** button.
 2. Use **Add to Home Screen**.
 
-On Android, you can also turn on **Label notifications** for `Sorted/People` and `Sorted/Security` in the Gmail app. Then your phone only buzzes for mail that matters.
+On Android, you can also turn on **Label notifications** for `Sorted/People` and `Sorted/Accounts` in the Gmail app. Then your phone only buzzes for mail that matters.
 
 ## Using it
 
 - **Open a mail:** click it. Going back to the inbox brings the blocks back.
 - **Open a whole block in Gmail:** the ↗ button in the block's corner.
-- **Codes:** press **Copy**. Codes older than a day fold into *Earlier*.
+- **Codes:** press **Copy**. Codes older than a day fold into *Earlier*. Asked a site for a code? Come back to the Gmail tab: the blocks look for it again twice in the next 40 seconds, even when Gmail files it outside the Primary tab.
 - **Back to Gmail's own list:** **List view** at the top right switches between the blocks and Gmail's list.
-- **Wrong block?** Move the mail to the right `Sorted/…` label in Gmail, on the web or the phone. The script learns the sender within 10 minutes.
-- **Clean my inbox automatically** (in the extension settings) moves automated mail out of the inbox:
-  - job alerts, newsletters and Google news right away;
+- **Wrong block?** Point at the mail, press **⋮** and pick People, Updates or Noise. That sender's recent mail moves now, and their next mail goes there too. Moving a mail to another `Sorted/…` label in Gmail, on the web or the phone, works as well: the script learns it within 5 minutes.
+- **Too much noise?** The Noise strip lists who sent the most this week. **Unsubscribe** asks once, then stops their mail. Most senders take one click; a few send you to their own page to finish.
+- **Keep my inbox clean** (in the extension settings) moves mail out of the inbox:
+  - Noise right away;
   - codes after 30 minutes;
-  - bills and orders after 3 days.
+  - Updates after 3 days.
 
-  Nothing is deleted, and starred mail always stays.
+  People, Accounts and starred mail always stay, and nothing is deleted. Before it starts, the settings page tells you how many messages would leave.
 
 ## Updating
 
@@ -116,7 +123,22 @@ After you change a `.gs` or `.html` file in Apps Script, publish a new version o
 
 **Deploy → Manage deployments → ✏️ → Version: New version → Deploy**
 
+If the new version changes the sorting rules, your mail from the last month is sorted again by itself. Senders you moved stay where you put them.
+
 For a new extension version, unzip the new release over the old folder, then press the reload button on its card in `chrome://extensions`.
+
+### From 1.x to 2.0
+The order matters: it keeps the old version from running on the new labels.
+1. In Apps Script, run `uninstall`. It only stops the timer.
+2. Paste all five files again and save.
+3. Publish a new web app version, as above.
+4. Run `setup` once. If Google asks for access again, allow it: the script can now open unsubscribe links.
+
+   Your labels change by themselves: `Sorted/Security` becomes `Sorted/Accounts`, `Sorted/Updates` becomes `Sorted/Noise`, and Applications, Money, Shopping, Google and Job alerts merge into People, Updates and Noise. Then your inbox and the last 60 days are sorted again with the new rules, newest first. This takes about half an hour.
+
+   What 1.x had learned is not kept, because it could take its own labels for moves of yours. If you had moved a sender yourself, move it once more with **⋮**.
+5. Install extension 2.0 and reload Gmail.
+6. In the extension settings, **Remove stars** takes off the stars the first version added. Stars you added yourself stay.
 
 ### Sharing with friends
 Make a clean template project:
@@ -130,12 +152,12 @@ Friends make a copy and follow the steps above. [HUONG-DAN.md](HUONG-DAN.md) wal
 ```bash
 node test/classifier.test.js
 ```
-Checks 61 sample mails against the sorting rules.
+Checks 107 sample mails against the sorting rules. After you change the rules, raise `RULES_REV` at the top of `Classifier.gs`: recent mail is then sorted again, once.
 
 ```bash
 node test/sim.js --preview
 ```
-Runs the whole script against a fake Gmail: sorting, learning from your moves, auto-clean, the blocks data, code reading, Gmail rate limits and unreadable mail. It also writes preview data.
+Runs the whole script against a fake Gmail: the update from 1.x, a change of the rules, sorting, learning from your moves, Move and Unsubscribe, auto-clean, the blocks data, code reading, Gmail rate limits, Google's daily limit and unreadable mail. It also writes the phone preview.
 
 To preview the UI without Gmail, run `python -m http.server 8765` in this folder and open:
 - `http://localhost:8765/preview/blocks.html#inbox` (add `?dark` before the `#` for the dark theme)
@@ -144,7 +166,8 @@ To preview the UI without Gmail, run `python -m http.server 8765` in this folder
 
 ```
 apps-script/   Classifier.gs (rules) · Code.gs (sorting) · WebApp.gs (data, settings, phone page) · Phone.html
-extension/     content.js (the blocks) · pip.js (the mascot) · background.js · options page
+extension/     content.js (the blocks) · pip.js (the mascot) · background.js · options page · sample.json (made-up mail)
+store/         texts and pictures for the Chrome Web Store
 test/          classifier.test.js · sim.js (fake Gmail)
 preview/       local preview pages
 docs/          screenshots
@@ -153,8 +176,8 @@ docs/          screenshots
 ## Limits
 
 - The blocks need Chrome or another Chromium browser (Edge, Brave…) on a computer. The Gmail app on a phone can't be changed; use the phone page instead.
-- The blocks show the 200 newest messages in your inbox.
-- Sorting is rule-based: senders, subjects and bulk-mail signals. When it isn't sure, mail goes to **People**: an extra mail there is better than missing one from a person.
-- A free Gmail account allows a limited number of API calls per day. A very large inbox may take a day to sort the first time.
+- Each block shows its 15 newest conversations in your inbox; ↗ opens the rest in Gmail.
+- Sorting is rule-based. Mail that looks written by a person goes to **People**; automated mail it can't place goes to **Noise**. One move with **⋮** fixes a sender for good.
+- Google limits how many requests a script makes per day. A very large inbox may take a day to sort the first time; if the limit is reached, everything pauses and carries on by itself.
 
 A Vietnamese install guide is in [HUONG-DAN.md](HUONG-DAN.md).
