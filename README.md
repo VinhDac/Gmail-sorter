@@ -91,10 +91,11 @@ Everyone runs their own copy: the script lives in your own Google account, so yo
 **Deploy → New deployment → ⚙ → Web app**, with **Execute as: Me** and **Who has access: Only myself**. Copy the **Web app URL** (it ends in `/exec`).
 
 ### 3. The Chrome extension
-1. Download `inbox-blocks-extension-….zip` from the [latest release](https://github.com/VinhDac/Gmail-sorter/releases/latest) and unzip it somewhere permanent, for example `Documents/Inbox blocks`. Or use the [`extension`](extension) folder of this repo.
-2. Open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked**, then select that folder.
-3. Click the extension's icon. Paste the web app URL and press **Agree and connect**. Want to look around before you set up the script? **Try it with sample mail** on the same page shows the blocks with made-up mail.
-4. Reload Gmail.
+1. Open [Inbox blocks in the Chrome Web Store](https://chromewebstore.google.com/detail/inbox-blocks/djckknplmneihpgfdbgdepejgflemdhn), press **Add to Chrome**, then **Add extension**.
+2. Press 🧩 at the top right of Chrome, then **Inbox blocks**. Paste the web app URL and press **Agree and connect**. Want to look around before you set up the script? **Try it with sample mail** on the same page shows the blocks with made-up mail.
+3. Reload Gmail.
+
+On your other computers, sign in to Chrome with the same account and turn on sync: the extension and its link follow you.
 
 ### 4. On your phone (optional)
 1. Open the same web app URL on your phone, signed in to the same Google account. The settings page has a **Copy phone link** button.
@@ -125,7 +126,9 @@ After you change a `.gs` or `.html` file in Apps Script, publish a new version o
 
 If the new version changes the sorting rules, your mail from the last month is sorted again by itself. Senders you moved stay where you put them.
 
-For a new extension version, unzip the new release over the old folder, then press the reload button on its card in `chrome://extensions`.
+The extension updates itself from the Chrome Web Store.
+
+Did you install it from a zip file before? Switch once. Copy the link from the **Web app URL** box in the old copy's settings, then add the Store version and connect it with that link (step 3 above). After that, remove the old copy in `chrome://extensions`: it's the card with a small orange mark on its icon.
 
 ### From 1.x to 2.0
 The order matters: it keeps the old version from running on the new labels.
@@ -137,7 +140,7 @@ The order matters: it keeps the old version from running on the new labels.
    Your labels change by themselves: `Sorted/Security` becomes `Sorted/Accounts`, `Sorted/Updates` becomes `Sorted/Noise`, and Applications, Money, Shopping, Google and Job alerts merge into People, Updates and Noise. Then your inbox and the last 60 days are sorted again with the new rules, newest first. This takes about half an hour.
 
    What 1.x had learned is not kept, because it could take its own labels for moves of yours. If you had moved a sender yourself, move it once more with **⋮**.
-5. Install extension 2.0 and reload Gmail.
+5. Switch to the Store version of the extension, as above, and reload Gmail.
 6. In the extension settings, **Remove stars** takes off the stars the first version added. Stars you added yourself stay.
 
 ### Sharing with friends
@@ -158,6 +161,8 @@ Checks 107 sample mails against the sorting rules. After you change the rules, r
 node test/sim.js --preview
 ```
 Runs the whole script against a fake Gmail: the update from 1.x, a change of the rules, sorting, learning from your moves, Move and Unsubscribe, auto-clean, the blocks data, code reading, Gmail rate limits, Google's daily limit and unreadable mail. It also writes the phone preview.
+
+To run the extension from source, open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick the [`extension`](extension) folder.
 
 To preview the UI without Gmail, run `python -m http.server 8765` in this folder and open:
 - `http://localhost:8765/preview/blocks.html#inbox` (add `?dark` before the `#` for the dark theme)

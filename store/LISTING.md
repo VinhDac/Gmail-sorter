@@ -43,6 +43,7 @@ Gmail is a trademark of Google LLC. Use of this trademark is subject to Google P
 | Language | English |
 | Store icon | `extension/icons/128.png` |
 | Screenshots | `store/1-light.png`, `store/2-dark.png`, `store/3-settings.png` |
+| Small promo tile | `store/4-tile.png` |
 | Homepage URL | `https://github.com/VinhDac/Gmail-sorter` |
 | Support URL | `https://github.com/VinhDac/Gmail-sorter/issues` |
 

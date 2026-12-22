@@ -39,13 +39,13 @@ Người chia sẻ sẽ gửi bạn **link project mẫu**. Nếu không có lin
 3. Bấm **Triển khai**, rồi **Sao chép** link *URL ứng dụng web* (kết thúc bằng `/exec`).
 
 ### 3. Cài extension vào Chrome
-1. Vào trang [Releases](https://github.com/VinhDac/Gmail-sorter/releases/latest) → tải file **`inbox-blocks-extension-….zip`**.
-2. Giải nén ra **một chỗ cố định**, ví dụ `Documents\Inbox blocks`. Chrome chạy extension trực tiếp từ thư mục này, nên đừng xóa nó sau khi cài.
-3. Mở `chrome://extensions` → bật **Chế độ dành cho nhà phát triển** (Developer mode) ở góc phải trên → **Tải tiện ích đã giải nén** (Load unpacked) → chọn thư mục vừa giải nén.
-4. Bấm 🧩 trên thanh Chrome → **Inbox blocks**. Trong trang cài đặt:
+1. Mở [Inbox blocks trên Chrome Web Store](https://chromewebstore.google.com/detail/inbox-blocks/djckknplmneihpgfdbgdepejgflemdhn) → **Thêm vào Chrome** (Add to Chrome) → **Thêm tiện ích** (Add extension).
+2. Bấm 🧩 ở góc phải trên của Chrome → **Inbox blocks**. Trong trang cài đặt:
    - Dán link vào ô **Web app URL** → **Agree and connect**. Muốn xem thử trước thì bấm **Try it with sample mail**.
    - Thấy dòng xanh *Connected* là được.
-5. Tải lại Gmail.
+3. Tải lại Gmail.
+
+**Dùng nhiều máy:** đăng nhập Chrome cùng tài khoản và bật đồng bộ, extension và link sẽ tự sang máy kia.
 
 **Tùy chọn trong trang cài đặt:**
 - **Keep my inbox clean:** Noise rời inbox ngay, mã OTP sau 30 phút, Updates sau 3 ngày. People, Accounts và thư gắn sao luôn ở lại. Không thư nào bị xóa. Trước khi bật, trang này cho biết bao nhiêu thư sẽ rời inbox.
@@ -101,7 +101,12 @@ Chỉ làm một lần.
    Nếu bỏ bước này, Web app vẫn chạy code cũ.
 
    Bản mới có đổi luật xếp thư thì thư trong 30 ngày gần nhất tự được xếp lại. Người gửi bạn đã tự chuyển vẫn giữ nguyên chỗ.
-3. **Extension:** tải file zip mới trong [Releases](https://github.com/VinhDac/Gmail-sorter/releases/latest), giải nén đè lên thư mục cũ, rồi bấm nút tải lại ↻ trên thẻ Inbox blocks trong `chrome://extensions`.
+3. **Extension:** bản cài từ Chrome Web Store tự cập nhật, bạn không phải làm gì.
+
+   Nếu trước đây bạn cài bằng file zip thì chuyển sang bản Store một lần:
+   - Mở trang cài đặt của bản cũ, chép link trong ô **Web app URL**.
+   - Cài bản Store như mục 3 ở trên, dán link đó vào, đợi hiện *Connected*.
+   - Mở `chrome://extensions`, gỡ bản cũ: thẻ có dấu tròn màu cam ở góc phong bì.
 
 ### Từ bản 1.x lên 2.0
 Làm đúng thứ tự, để bản cũ không chạy lẫn với nhãn mới.
@@ -113,7 +118,7 @@ Làm đúng thứ tự, để bản cũ không chạy lẫn với nhãn mới.
    Nhãn tự đổi: `Sorted/Security` thành `Sorted/Accounts`, `Sorted/Updates` thành `Sorted/Noise`; Applications, Money, Shopping, Google, Job alerts gộp vào People, Updates và Noise. Sau đó inbox và 60 ngày gần nhất được xếp lại theo luật mới, thư mới nhất trước, mất khoảng nửa tiếng.
 
    Những gì bản 1.x tự học không được giữ lại, vì nó có thể nhầm nhãn do chính nó gắn là do bạn chuyển. Người gửi nào bạn từng tự chuyển thì chuyển lại một lần bằng **⋮**.
-5. Cài extension 2.0 rồi tải lại Gmail.
+5. Chuyển extension sang bản Store như trên, rồi tải lại Gmail.
 6. Trong trang cài đặt extension: **Remove stars** gỡ các sao bản cũ đã tự gắn. Sao bạn tự gắn vẫn giữ nguyên.
 
 ## Cài không cần project mẫu
