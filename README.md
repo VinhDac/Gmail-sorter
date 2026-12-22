@@ -221,8 +221,8 @@ The extension updates itself. The script is yours, so you update it: the new fil
   <img src="docs/en/share.webp" width="900" alt="Share it with a friend. Copy your project and name it Inbox blocks. Press Share, choose Anyone with the link, Viewer. Send the link. Never run setup in the template, so it stays clean.">
 </p>
 
-- **Check that it is empty.** In the template, open ⚙ **Project Settings** and look at **Script properties**. Delete anything listed there: it belongs to your own mailbox.
-- **Send the link privately.** People who open it can see your Google account name.
+- **Check that it is empty.** In the template, open ⚙ **Project Settings** and look at **Script properties**. A fresh copy shows only the **Add script property** button. Delete anything else: it belongs to your own mailbox.
+- **Send the link only to people you know.** Anyone who opens it can see your Google name and email address.
 - **New version?** Paste the changed files into the template too. Friends who already have a copy update their own.
 
 ## Stop or remove it

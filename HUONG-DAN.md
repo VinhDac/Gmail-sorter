@@ -192,16 +192,16 @@ Extension tự cập nhật. Script là của bạn nên bạn tự cập nhật
   <img src="docs/vi/share.webp" width="900" alt="Chia sẻ cho bạn bè. Tạo bản sao project, đặt tên Inbox blocks. Bấm Chia sẻ, chọn Bất kỳ ai có đường liên kết, Người xem. Gửi link đi. Đừng chạy setup trong bản mẫu, để nó luôn sạch.">
 </p>
 
-- **Kiểm tra bản mẫu có trống không.** Trong bản mẫu, mở ⚙ **Cài đặt dự án**, xem mục **Thuộc tính của tập lệnh**. Có dòng nào thì xóa hết: đó là dữ liệu từ hộp thư của bạn.
-- **Gửi link riêng cho bạn bè.** Người mở link sẽ thấy tên tài khoản Google của bạn.
+- **Kiểm tra bản mẫu có trống không.** Trong bản mẫu, mở ⚙ **Cài đặt dự án**, xem mục **Thuộc tính của tập lệnh**. Bản sao mới tạo thì ở đó chỉ có một nút. Có dòng nào thì xóa hết: đó là dữ liệu từ hộp thư của bạn.
+- **Chỉ gửi link cho người quen.** Ai mở link cũng xem được tên và email Google của bạn.
 - **Có bản mới?** Dán file mới vào cả bản mẫu. Bạn bè đã cài thì tự cập nhật bản của họ.
 
 Tin nhắn mẫu, thay link của bạn vào là gửi được:
 
 ```
 Gmail của mình giờ tự chia thành 5 khối: thư từ người thật, mã OTP, bảo mật, hóa đơn, thư rác.
-Bạn mở link này rồi bấm Tạo bản sao: <link project mẫu>
-Sau đó làm theo hình ở đây, khoảng 10 phút: https://github.com/VinhDac/Gmail-sorter/blob/main/HUONG-DAN.md
+Bạn cài thử nhé, khoảng 10 phút, cứ làm theo hình ở đây: https://github.com/VinhDac/Gmail-sorter/blob/main/HUONG-DAN.md
+Tới bước 1 thì mở link mẫu này: <link project mẫu>
 ```
 
 ## Dừng hoặc gỡ
