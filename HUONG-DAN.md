@@ -1,125 +1,215 @@
-# Inbox blocks: hướng dẫn tiếng Việt
+<p align="center">
+  <img src="docs/vi/hero.svg" width="900" alt="Inbox blocks. Gmail của bạn, chia theo việc cần bạn làm. Những lá thư bay qua Pip, một phong bì vàng nhỏ có mặt, rồi rơi vào năm khối: People, Codes, Accounts, Updates và Noise.">
+</p>
 
-Mở Gmail trên máy tính, trang chính được chia theo việc bạn cần làm:
+<p align="center">
+  <a href="#cài-đặt"><img src="docs/vi/button-setup.svg" height="48" alt="Cài đặt"></a>&nbsp;
+  <a href="https://chromewebstore.google.com/detail/inbox-blocks/djckknplmneihpgfdbgdepejgflemdhn"><img src="docs/vi/button-store.svg" height="48" alt="Chrome Web Store"></a>&nbsp;
+  <a href="README.md"><img src="docs/vi/button-language.svg" height="48" alt="English"></a>
+</p>
 
-| Khối | Nội dung |
+Mở Gmail là biết ngay thư nào cần đến bạn. Thư mới tự chia vào năm khối, ngay trên trang Gmail quen thuộc.
+
+<p align="center">
+  <img src="docs/vi/blocks.webp" width="900" alt="Năm khối. People: thư do người thật viết cho bạn. Codes: mã OTP, bấm là chép. Accounts: chỉ cảnh báo bảo mật thật. Updates: hóa đơn, bưu kiện, vé. Noise: quảng cáo và bản tin, chỉ đếm chứ không liệt kê từng thư.">
+</p>
+
+Trong Gmail trông như thế này (thư trong hình là thư bịa):
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screens-dark.webp">
+    <img src="docs/screens.webp" width="900" alt="Trang Gmail hiện năm khối thay cho danh sách thư. Pip ngồi ở góc trên và tóm tắt: 3 thư từ người thật, 2 mã mới, 1 cảnh báo tài khoản.">
+  </picture>
+</p>
+
+<p align="center">
+  <img src="docs/vi/how.webp" width="900" alt="Thư của bạn không đi đâu cả. Gmail nhận thư mới, script của bạn cứ 5 phút chia thư một lần, các khối hiện trên máy tính và điện thoại. Tất cả nằm trong tài khoản Google và thiết bị của chính bạn, không qua máy chủ nào khác.">
+</p>
+
+Script chỉ gắn nhãn `Sorted/…` cho thư. Nó **không bao giờ xóa thư** và không tự gắn sao: sao là của bạn. Chi tiết ở [chính sách quyền riêng tư](PRIVACY.md) (tiếng Anh).
+
+## Cài đặt
+
+<p align="center">
+  <img src="docs/vi/route.webp" width="900" alt="4 việc nhỏ, khoảng 10 phút, làm một lần. 1: tạo bản sao. 2: chạy, cho phép. 3: đăng cho mình. 4: thêm vào Chrome. Xong!">
+</p>
+
+Bạn cần một tài khoản Google và Chrome trên máy tính (Edge, Brave cũng được).
+
+### 1. Tạo bản sao cho bạn
+
+<p align="center">
+  <img src="docs/vi/step1.webp" width="900" alt="Bước 1. Mở link project mẫu, bấm Tổng quan ở bên trái, rồi bấm Tạo bản sao ở góc phải trên. Từ đây bạn làm trong Bản sao của Inbox blocks, đó mới là bản của bạn.">
+</p>
+
+Người rủ bạn dùng sẽ gửi **link project mẫu**. Nhớ mở link bằng đúng tài khoản Gmail bạn muốn chia khối.
+
+<details>
+<summary><b>Không có link mẫu? Tự tạo bằng tay, thêm khoảng 5 phút</b></summary>
+
+<br>
+
+<p align="center">
+  <img src="docs/vi/byhand.webp" width="900" alt="Bước 1 làm bằng tay. Mở script.google.com, bấm Dự án mới. Trong Cài đặt dự án, tick ô có chữ appsscript.json. Bấm dấu cộng rồi Tập lệnh để thêm Classifier và WebApp, bấm dấu cộng rồi HTML để thêm Phone. Chép từng file trên GitHub, dán đè vào rồi bấm Lưu.">
+</p>
+
+Đặt tên project là `Inbox blocks`. Đây là 5 file:
+
+| Trong Apps Script | Chép từ GitHub |
 |---|---|
-| **People** | Thư do người thật viết: trả lời, nhà tuyển dụng, mời phỏng vấn, bài test, offer |
-| **Codes** | Mã OTP, hiện sẵn số để bấm **Copy** |
-| **Accounts** | Cảnh báo bảo mật thật: đăng nhập lạ, đổi mật khẩu, app xin quyền |
-| **Updates** | Hóa đơn, đơn hàng, vé, giao hàng, sao kê, thư tự động "đã nhận hồ sơ" hay "rất tiếc" |
-| **Noise** | Quảng cáo, bản tin, job alert, mạng xã hội. Không liệt kê từng thư, chỉ hiện ai gửi nhiều nhất, kèm nút **Unsubscribe** |
+| `appsscript.json`: có sẵn, xóa hết rồi dán | [appsscript.json](apps-script/appsscript.json) |
+| `Mã.gs` (Code.gs): có sẵn, xóa hết rồi dán | [Code.gs](apps-script/Code.gs) |
+| **+ → Tập lệnh**, đặt tên `Classifier` | [Classifier.gs](apps-script/Classifier.gs) |
+| **+ → Tập lệnh**, đặt tên `WebApp` | [WebApp.gs](apps-script/WebApp.gs) |
+| **+ → HTML**, đặt tên `Phone` | [Phone.html](apps-script/Phone.html) |
 
-Góc trên có **Pip**, một phong bì nhỏ có mặt, phản ứng theo hộp thư của bạn.
+Trên GitHub, nút hai ô vuông ở phía trên đoạn code sẽ chép cả file.
 
-Mọi thứ chạy trong tài khoản Google của chính bạn, không đi qua máy chủ của ai. Script đọc phần đầu và đoạn xem trước của thư; nếu đoạn xem trước của thư mã không có mã thì nó mở thư đó để lấy. Script **không bao giờ xóa thư** và không tự gắn sao: sao là của bạn. Chi tiết: [PRIVACY.md](PRIVACY.md).
+</details>
 
----
+### 2. Bấm Chạy, rồi cho phép
 
-## Cài đặt (khoảng 10 phút, máy tính dùng Chrome)
+<p align="center">
+  <img src="docs/vi/step2.webp" width="900" alt="Bước 2. Chọn setup, bấm Chạy. Bấm Xem lại quyền và chọn tài khoản của bạn. Ở trang cảnh báo, bấm Nâng cao rồi Đi tới (không an toàn). Tick Chọn tất cả, bấm Tiếp tục. Đợi dòng Setup done trong nhật ký.">
+</p>
 
-Người chia sẻ sẽ gửi bạn **link project mẫu**. Nếu không có link đó, xem mục *Cài không cần project mẫu* ở cuối trang.
+- **Cảnh báo đó là bình thường.** Bản sao này bạn vừa tạo xong nên Google chưa xem xét nó.
+- **Nhớ tick hết các ô.** Thiếu một ô là script dừng và báo lỗi quyền. Nếu lỡ thiếu, chạy lại `setup` rồi tick **Chọn tất cả**.
+- **"Đọc, soạn, gửi và xóa vĩnh viễn"** là cách Google gọi quyền dùng Gmail đầy đủ. Script cần quyền này để gắn nhãn. Nó không xóa thư nào, và chỉ gửi thư khi bạn bấm **Unsubscribe** mà nơi đó nhận hủy đăng ký qua email.
+- **Nhật ký ghi "so far"?** Hộp thư của bạn nhiều thư. Phần còn lại tự chạy tiếp, cứ 5 phút một lần.
 
-### 1. Tạo bản script của riêng bạn
-1. Mở link project mẫu, đăng nhập **đúng tài khoản Gmail bạn muốn chia khối**.
-2. Bấm biểu tượng ⓘ **Tổng quan** (Overview) ở thanh trái → **Tạo bản sao** (Make a copy) ở góc phải trên.
+### 3. Đăng cho riêng mình
 
-   Từ đây bạn làm trên bản sao của mình. Bản sao chạy trong tài khoản của bạn; người chia sẻ không thấy được thư của bạn.
-3. Trong bản sao, chọn hàm **`setup`** ở thanh trên cùng → bấm **Chạy** (Run).
-4. Google hỏi quyền → chọn tài khoản.
-   - Màn hình *"Google hasn't verified this app"* hiện ra là **bình thường**, vì đây là script do chính bạn vừa tạo, không phải app của công ty nào.
-   - Bấm **Advanced** (Nâng cao) → **Go to … (unsafe)** → **Allow** (Cho phép).
-5. Thấy dòng `Setup done…` ở khung nhật ký bên dưới là xong.
+<p align="center">
+  <img src="docs/vi/step3.webp" width="900" alt="Bước 3. Bấm Triển khai, chọn Tùy chọn triển khai mới. Bấm bánh răng, chọn Ứng dụng web. Để Chỉ mình tôi. Bấm Triển khai. Sao chép URL, dòng có đuôi /exec.">
+</p>
 
-   Nếu hộp thư nhiều, dòng đó sẽ báo *"so far"*: phần còn lại tự chạy tiếp 5 phút một lần, bạn không cần làm gì thêm.
+Trang cuối có hai nút **Sao chép**. Lấy nút nằm dưới **Ứng dụng web**: link đó có đuôi `/exec`.
 
-### 2. Mở cổng cho extension
-1. Bấm **Triển khai** (Deploy) → **Tùy chọn triển khai mới** (New deployment) → ⚙️ → **Ứng dụng web** (Web app).
-2. Chọn **Thực thi với tư cách: Tôi** (Execute as: Me) và **Ai có quyền truy cập: Chỉ mình tôi** (Only myself).
-3. Bấm **Triển khai**, rồi **Sao chép** link *URL ứng dụng web* (kết thúc bằng `/exec`).
+### 4. Đưa các khối vào Gmail
 
-### 3. Cài extension vào Chrome
-1. Mở [Inbox blocks trên Chrome Web Store](https://chromewebstore.google.com/detail/inbox-blocks/djckknplmneihpgfdbgdepejgflemdhn) → **Thêm vào Chrome** (Add to Chrome) → **Thêm tiện ích** (Add extension).
-2. Bấm 🧩 ở góc phải trên của Chrome → **Inbox blocks**. Trong trang cài đặt:
-   - Dán link vào ô **Web app URL** → **Agree and connect**. Muốn xem thử trước thì bấm **Try it with sample mail**.
-   - Thấy dòng xanh *Connected* là được.
-3. Tải lại Gmail.
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/inbox-blocks/djckknplmneihpgfdbgdepejgflemdhn"><img src="docs/vi/step4.webp" width="900" alt="Bước 4. Trên Chrome Web Store bấm Thêm vào Chrome, rồi Thêm tiện ích. Bấm hình mảnh ghép, chọn Inbox blocks. Dán link của bạn, bấm Agree and connect. Tải lại Gmail. Xong!"></a>
+</p>
 
-**Dùng nhiều máy:** đăng nhập Chrome cùng tài khoản và bật đồng bộ, extension và link sẽ tự sang máy kia.
+Bắt đầu ở đây: **[Inbox blocks trên Chrome Web Store](https://chromewebstore.google.com/detail/inbox-blocks/djckknplmneihpgfdbgdepejgflemdhn)**
 
-**Tùy chọn trong trang cài đặt:**
-- **Keep my inbox clean:** Noise rời inbox ngay, mã OTP sau 30 phút, Updates sau 3 ngày. People, Accounts và thư gắn sao luôn ở lại. Không thư nào bị xóa. Trước khi bật, trang này cho biết bao nhiêu thư sẽ rời inbox.
-- **Always animate:** bật hiệu ứng ngay cả khi máy đang để chế độ giảm chuyển động.
+- **Chỉ muốn xem thử?** Bấm **Try it with sample mail** trong trang của extension, chưa cần script.
+- **Có nhiều máy?** Đăng nhập Chrome cùng tài khoản và bật đồng bộ. Extension và link sẽ tự sang máy kia.
 
-### 4. Trên điện thoại (không bắt buộc)
-1. Trong trang cài đặt extension, bấm **Copy phone link** rồi gửi link sang điện thoại.
-2. Mở link bằng Chrome (Android) hoặc Safari (iPhone), đang đăng nhập đúng tài khoản Google.
-3. Lưu ra màn hình chính:
-   - Android: **⋮ → Thêm vào màn hình chính**.
-   - iPhone: **Chia sẻ → Thêm vào MH chính**.
+### Thêm: trên điện thoại
 
----
+<p align="center">
+  <img src="docs/vi/phone.webp" width="900" alt="Trên điện thoại. Trong trang cài đặt extension bấm Copy phone link. Mở link trên điện thoại bằng đúng tài khoản Google. Thêm vào màn hình chính.">
+</p>
+
+- **Android (Chrome):** ⋮ → **Thêm vào màn hình chính**.
+- **iPhone (Safari):** Chia sẻ → **Thêm vào MH chính**.
 
 ## Dùng hằng ngày
-- **Bấm một thư** để mở như bình thường. Quay lại Inbox là thấy các khối.
+
+<p align="center">
+  <img src="docs/vi/day.webp" width="900" alt="Mã OTP hiện sẵn, bấm Copy là xong. Bấm vào Pip để nghe tóm tắt một dòng. Thư nằm sai khối thì bấm nút ba chấm rồi chọn khối đúng. Nhiều thư rác thì xem ai gửi nhiều nhất rồi chặn. Keep my inbox clean cho mã cũ và thư rác tự rời đi, không thư nào bị xóa. List view đưa danh sách cũ trở lại.">
+</p>
+
+<details>
+<summary><b>Từng nút làm gì</b></summary>
+
+<br>
+
+- **Mở thư:** bấm vào thư như bình thường. Quay lại Hộp thư đến là thấy các khối.
 - **Nút ↗ ở góc khối:** mở cả nhóm thư đó trong Gmail.
+- **Chờ mã OTP:** bấm gửi mã ở trang khác rồi quay lại tab Gmail. Các khối tự kiểm tra lại 2 lần trong 40 giây sau đó, kể cả khi Gmail để thư mã ngoài tab Chính.
 - **List view:** quay về danh sách Gmail gốc.
-- **Bấm vào Pip:** nghe tóm tắt một dòng.
-- **Chờ mã OTP:** bấm gửi mã ở trang khác rồi quay lại tab Gmail. Các khối tự kiểm tra lại 2 lần trong 40 giây sau đó, kể cả khi Gmail để thư mã ngoài tab Primary.
-- **Thư xếp sai khối:** rê chuột vào thư → bấm **⋮** → chọn People, Updates hoặc Noise. Thư gần đây của người gửi đó chuyển ngay, thư sau của họ cũng vào đó. Chuyển nhãn `Sorted/…` trong Gmail cũng được: khoảng 5 phút sau script tự học.
-- **Bớt thư rác:** dải Noise ở cuối liệt kê ai gửi nhiều nhất tuần này. Bấm **Unsubscribe** rồi xác nhận. Phần lớn chỉ cần một lần bấm; vài nơi sẽ mở trang của họ để bạn bấm nốt.
+- **Chuyển khối:** rê chuột vào thư, bấm **⋮**, chọn People, Updates hoặc Noise. Thư gần đây của người gửi đó chuyển ngay, thư sau của họ cũng vào đó. Đổi nhãn `Sorted/…` trong Gmail cũng được: khoảng 5 phút sau script tự học.
+- **Unsubscribe:** bấm rồi xác nhận một lần. Phần lớn chỉ cần vậy; vài nơi sẽ mở trang của họ để bạn bấm nốt.
+- **Keep my inbox clean** (trong trang cài đặt extension): Noise rời hộp thư đến ngay, mã OTP sau 30 phút, Updates sau 3 ngày. People, Accounts và thư gắn sao luôn ở lại. Trước khi bật, trang này cho biết bao nhiêu thư sẽ rời đi.
 
-## Dừng hoặc gỡ
-- **Tắt các khối:** gỡ extension trong `chrome://extensions`.
-- **Tắt phân loại:** trong Apps Script, chạy hàm `uninstall`.
-- **Gỡ sạch:** xóa các nhãn `Sorted/…` trong Gmail. Thư vẫn còn, chỉ mất nhãn.
+</details>
 
----
+## Gặp Pip
 
-## Dành cho người chia sẻ: tạo project mẫu
-Chỉ làm một lần.
+<p align="center">
+  <img src="docs/vi/moods.svg" width="900" alt="Tám khuôn mặt của Pip: bình thường, có thư mới, đang cập nhật, cảnh báo tài khoản, đã chép mã, đã chuyển khối, có lỗi, bạn đi vắng.">
+</p>
 
-1. Vào <https://script.google.com> → **New project**, đặt tên `Inbox blocks (template)`.
-2. Vào ⚙️ **Project Settings** → tích **Show "appsscript.json" manifest file in editor**.
-3. Dán 5 file từ thư mục [apps-script](apps-script):
-   - `appsscript.json` và `Mã.gs` (Code.gs): có sẵn, xóa hết rồi dán.
-   - **+ → Script** `Classifier`, **+ → Script** `WebApp`, **+ → HTML** `Phone`.
+Pip ngồi ở góc trên các khối và phản ứng theo hộp thư. Chấm tròn ở góc Pip cho biết việc quan trọng nhất: đỏ là cảnh báo tài khoản, cam là mã mới, xanh là thư từ người thật.
 
-   Bấm **Lưu**.
-4. **Không chạy `setup` trong project này.** Như vậy project mẫu không dính dữ liệu hay luật đã học từ hộp thư của bạn.
-5. Bấm **Chia sẻ** (biểu tượng người có dấu +) → *Quyền truy cập chung*: **Bất kỳ ai có đường liên kết** → vai trò **Người xem** → **Sao chép đường liên kết**.
-6. Gửi link đó cho bạn bè, kèm link tới trang này.
+Nếu máy bạn để chế độ giảm chuyển động, Pip chỉ chớp mắt và đổi nét mặt. Bật **Always animate** trong trang cài đặt để Pip nhảy nhót lại.
 
-**Lưu ý:**
-- Người mở link sẽ thấy tên tài khoản Google của bạn là chủ project. Vì vậy chỉ gửi link riêng cho bạn bè, đừng đăng công khai.
-- Khi có bản mới, dán lại các file vào project mẫu. Bạn bè đã cài thì tự dán file mới vào bản sao của họ, rồi đăng phiên bản mới cho Web app (mục dưới).
+## Gặp trục trặc?
 
-## Cập nhật lên bản mới
-1. Dán đè các file đã đổi vào project Apps Script của bạn → **Lưu**.
-2. **Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản: Phiên bản mới → Triển khai.** Link giữ nguyên.
+| Bạn thấy | Làm thế này |
+|---|---|
+| *Google chưa xác minh ứng dụng này* | Bình thường với script của chính bạn. Bấm **Nâng cao**, rồi **Đi tới … (không an toàn)** |
+| Nhật ký báo lỗi quyền | Chạy lại `setup`, tick **Chọn tất cả** |
+| *That is not a web app URL* | Trong Apps Script, mở **Triển khai → Quản lý các bản triển khai**, chép link dưới **Ứng dụng web**. Link đó có đuôi `/exec` |
+| *Google needs your OK once* | Bấm **Open and allow** ngay bên cạnh |
+| Gmail hiện hai bộ khối | Bản cũ cài bằng file zip vẫn còn. Gỡ nó trong `chrome://extensions`: thẻ có dấu tròn màu cam ở góc phong bì |
+| Đã dán code mới mà không thấy gì đổi | [Đăng phiên bản mới](#cập-nhật): chưa đăng thì bản cũ vẫn chạy |
 
-   Nếu bỏ bước này, Web app vẫn chạy code cũ.
+## Cập nhật
 
-   Bản mới có đổi luật xếp thư thì thư trong 30 ngày gần nhất tự được xếp lại. Người gửi bạn đã tự chuyển vẫn giữ nguyên chỗ.
-3. **Extension:** bản cài từ Chrome Web Store tự cập nhật, bạn không phải làm gì.
+<p align="center">
+  <img src="docs/vi/update.webp" width="900" alt="Cập nhật script. Dán file mới đè lên file cũ, bấm Lưu. Bấm Triển khai, chọn Quản lý các bản triển khai. Bấm bút chì, chọn Phiên bản mới, rồi Triển khai.">
+</p>
 
-   Nếu trước đây bạn cài bằng file zip thì chuyển sang bản Store một lần:
-   - Mở trang cài đặt của bản cũ, chép link trong ô **Web app URL**.
-   - Cài bản Store như mục 3 ở trên, dán link đó vào, đợi hiện *Connected*.
-   - Mở `chrome://extensions`, gỡ bản cũ: thẻ có dấu tròn màu cam ở góc phong bì.
+Extension tự cập nhật. Script là của bạn nên bạn tự cập nhật: file mới nằm trong thư mục [`apps-script`](apps-script), không chắc file nào đổi thì dán lại cả 5. Bản mới có đổi luật chia thư thì thư trong 30 ngày gần nhất tự được chia lại; người gửi bạn đã tự chuyển vẫn giữ nguyên chỗ.
 
-### Từ bản 1.x lên 2.0
-Làm đúng thứ tự, để bản cũ không chạy lẫn với nhãn mới.
-1. Trong Apps Script, chạy hàm **`uninstall`**. Hàm này chỉ tắt hẹn giờ.
-2. Dán đè **cả 5 file** → **Lưu**.
-3. Đăng phiên bản mới cho Web app như bước 2 ở trên.
-4. Chạy hàm **`setup`** một lần. Nếu Google hỏi quyền lại thì cho phép: script giờ cần mở link hủy đăng ký.
+<details>
+<summary><b>Trước đây cài extension bằng file zip? Chuyển sang bản Store một lần</b></summary>
 
-   Nhãn tự đổi: `Sorted/Security` thành `Sorted/Accounts`, `Sorted/Updates` thành `Sorted/Noise`; Applications, Money, Shopping, Google, Job alerts gộp vào People, Updates và Noise. Sau đó inbox và 60 ngày gần nhất được xếp lại theo luật mới, thư mới nhất trước, mất khoảng nửa tiếng.
+<br>
+
+1. Mở trang cài đặt của bản cũ, chép link trong ô **Web app URL**.
+2. Cài bản Store như [bước 4](#4-đưa-các-khối-vào-gmail), dán link đó vào, đợi hiện *Connected*.
+3. Mở `chrome://extensions`, gỡ bản cũ: thẻ có dấu tròn màu cam ở góc phong bì.
+
+</details>
+
+<details>
+<summary><b>Từ bản 1.x lên 2.0: sáu bước, làm đúng thứ tự</b></summary>
+
+<br>
+
+1. Trong Apps Script, chạy hàm `uninstall`. Hàm này chỉ tắt hẹn giờ.
+2. Dán đè **cả 5 file**, bấm **Lưu**.
+3. Đăng phiên bản mới như hình trên.
+4. Chạy hàm `setup` một lần. Nếu Google hỏi quyền lại thì tick **Chọn tất cả** rồi tiếp tục: script giờ cần mở link hủy đăng ký.
+
+   Nhãn tự đổi: `Sorted/Security` thành `Sorted/Accounts`, `Sorted/Updates` thành `Sorted/Noise`; Applications, Money, Shopping, Google, Job alerts gộp vào People, Updates và Noise. Sau đó hộp thư đến và 60 ngày gần nhất được chia lại theo luật mới, thư mới nhất trước, mất khoảng nửa tiếng.
 
    Những gì bản 1.x tự học không được giữ lại, vì nó có thể nhầm nhãn do chính nó gắn là do bạn chuyển. Người gửi nào bạn từng tự chuyển thì chuyển lại một lần bằng **⋮**.
 5. Chuyển extension sang bản Store như trên, rồi tải lại Gmail.
-6. Trong trang cài đặt extension: **Remove stars** gỡ các sao bản cũ đã tự gắn. Sao bạn tự gắn vẫn giữ nguyên.
+6. Trong trang cài đặt extension, **Remove stars** gỡ các sao bản cũ đã tự gắn. Sao bạn tự gắn vẫn giữ nguyên.
 
-## Cài không cần project mẫu
-Làm như mục 1, nhưng thay vì tạo bản sao, bạn tự tạo project và dán 5 file như phần *Dành cho người chia sẻ* (bước 1–3). Sau đó chạy `setup` ngay trong project đó và làm tiếp mục 2, 3.
+</details>
+
+## Chia sẻ cho bạn bè
+
+<p align="center">
+  <img src="docs/vi/share.webp" width="900" alt="Chia sẻ cho bạn bè. Tạo bản sao project, đặt tên Inbox blocks. Bấm Chia sẻ, chọn Bất kỳ ai có đường liên kết, Người xem. Gửi link đi. Đừng chạy setup trong bản mẫu, để nó luôn sạch.">
+</p>
+
+- **Kiểm tra bản mẫu có trống không.** Trong bản mẫu, mở ⚙ **Cài đặt dự án**, xem mục **Thuộc tính của tập lệnh**. Có dòng nào thì xóa hết: đó là dữ liệu từ hộp thư của bạn.
+- **Gửi link riêng cho bạn bè.** Người mở link sẽ thấy tên tài khoản Google của bạn.
+- **Có bản mới?** Dán file mới vào cả bản mẫu. Bạn bè đã cài thì tự cập nhật bản của họ.
+
+Tin nhắn mẫu, thay link của bạn vào là gửi được:
+
+```
+Gmail của mình giờ tự chia thành 5 khối: thư từ người thật, mã OTP, bảo mật, hóa đơn, thư rác.
+Bạn mở link này rồi bấm Tạo bản sao: <link project mẫu>
+Sau đó làm theo hình ở đây, khoảng 10 phút: https://github.com/VinhDac/Gmail-sorter/blob/main/HUONG-DAN.md
+```
+
+## Dừng hoặc gỡ
+
+- **Tắt các khối:** gỡ extension trong `chrome://extensions`.
+- **Tắt chia thư:** trong Apps Script, chạy hàm `uninstall`.
+- **Gỡ sạch:** xóa các nhãn `Sorted/…` trong Gmail, rồi xóa project script. Thư vẫn còn, chỉ mất nhãn.
+
+<br>
+
+<sub>Gmail là nhãn hiệu của Google LLC. Dự án này không do Google làm ra hay bảo trợ.</sub>
